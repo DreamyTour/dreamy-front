@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, CircleArrowUp } from "lucide-react";
 import * as React from "react";
 import StrapiRichTextInline from "@/components/content/StrapiRichTextInline";
 import StrapiRichTextTable from "@/components/content/StrapiRichTextTable";
@@ -80,6 +80,19 @@ function isGeneralConditionsSection(
 	return false;
 }
 
+function isWhatToBringSection(content: StrapiBlock[], blockIndex: number) {
+	for (let index = blockIndex - 1; index >= 0; index--) {
+		const block = content[index];
+		if (block.type !== "heading") continue;
+
+		const heading = normalizeText(getBlockText(block.children || []))
+			.replace(/[¿?!.:]/g, "")
+			.trim();
+		return /^(que llevar|what to bring|o que levar)$/.test(heading);
+	}
+	return false;
+}
+
 function renderList(
 	block: StrapiBlock,
 	normalizedContent: StrapiBlock[],
@@ -98,6 +111,9 @@ function renderList(
 	const isConditionsList =
 		variant === "included" &&
 		isGeneralConditionsSection(normalizedContent, blockIndex);
+	const isWhatToBringList =
+		variant === "included" &&
+		isWhatToBringSection(normalizedContent, blockIndex);
 	const icon = variant === "included" ? includedStyle?.icon : "\u2022";
 	const iconClass =
 		variant === "included"
@@ -113,12 +129,16 @@ function renderList(
 				return (
 					<li key={JSON.stringify(listItem)} className="flex items-start gap-2">
 						{!isOrdered &&
-							(isConditionsList ? (
+							(isConditionsList || isWhatToBringList ? (
 								<span
 									className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
 									aria-hidden="true"
 								>
-									<CircleAlert size={14} strokeWidth={2} />
+									{isWhatToBringList ? (
+										<CircleArrowUp size={14} strokeWidth={2} />
+									) : (
+										<CircleAlert size={14} strokeWidth={2} />
+									)}
 								</span>
 							) : (
 								<span className={`${iconClass} font-bold`}>{icon}</span>

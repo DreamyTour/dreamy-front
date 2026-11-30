@@ -3,37 +3,47 @@ import {
 	Bike,
 	Binoculars,
 	BookOpen,
-	BrickWall,
 	Building2,
-	Camera,
+	Bus,
 	Compass,
 	CreditCard,
 	createLucideIcon,
+	Droplets,
 	FileCheck2,
+	Flag,
 	Footprints,
-	Globe,
 	HeartHandshake,
+	Hotel,
 	Landmark,
+	LandPlot,
 	Leaf,
 	LockKeyhole,
 	type LucideIcon,
+	Luggage,
 	Map as MapIcon,
+	MapPin,
 	MapPinned,
+	Milestone,
 	Mountain,
 	MountainSnow,
+	Navigation,
 	Phone,
+	Plane,
 	Route,
 	Sailboat,
 	ShieldCheck,
 	Ship,
-	Sparkles,
-	Sprout,
-	Stars,
+	Signpost,
 	Sun,
+	Sunrise,
+	Telescope,
 	Tent,
+	Ticket,
+	TrainFront,
 	Trees,
 	Users,
 	Waves,
+	Waypoints,
 	Wine,
 } from "lucide-react";
 import type { Link } from "@/types/global";
@@ -56,109 +66,181 @@ const MachuPicchu = createLucideIcon("MachuPicchu", [
 		},
 	],
 ]);
-const Penguin = createLucideIcon("Penguin", [
+
+function normalize(text: string): string {
+	return text
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "")
+		.toLowerCase()
+		.replace(/[-_/]+/g, " ")
+		.replace(/\s+/g, " ");
+}
+
+// Nearby stops share a region: Cusco + Machu Picchu is an archaeological visit,
+// while Lima + Cusco + Puno is a multi-destination circuit.
+const destinationRegions = [
+	/\blima\b/,
+	/\bcusco\b|\bcuzco\b|machu picchu|valle sagrado|sacred valley/,
+	/arequipa|arquipa|colca/,
+	/\bpuno\b|titicaca/,
+	/\bica\b|huacachina|nazca|paracas/,
+	/iquitos|maldonado|amazon|tambopata|\bmanu\b|selva|rainforest/,
+	/bolivia|uyuni|la paz|tunupa|tarija/,
+	/atacama|tatio|\bchile\b/,
+];
+
+const informationRules: [RegExp, LucideIcon][] = [
+	[/payment|\bpago\b|pagamento/, CreditCard],
+	[/esnna|\besna\b/, ShieldCheck],
+	[/privacy|privacidad|privacidade|\bdata\b|\bdatos\b|\bdados\b/, LockKeyhole],
+	[/terms|terminos|termos|condicion|condico/, FileCheck2],
+	[/polic|politic/, BookOpen],
+	[/client/, HeartHandshake],
+	[/contact|contato|planea tu viaje|plan your trip|planeje sua viagem/, Phone],
+	[/about|nosotros|sobre/, Users],
+];
+
+const tourRules: [RegExp, LucideIcon][] = [
+	[/inca jungle|bicicl|\bbik(?:e|ing)\b|ciclismo/, Bike],
+	[/salkantay/, MountainSnow],
+	[/ausangate/, MountainSnow],
+	[/lares|huchuy|inca trail|camino inca|caminho inca|trilha inca/, Footprints],
+	[/choquequirao/, MachuPicchu],
+	[/humantay/, Waves],
+	[/astronom|astronomy|stargazing|stars|estrellas|estrelas/, Telescope],
+	[/geyser|geiser|tatio/, Droplets],
+	[/wine|vino|vinho|tarija/, Wine],
+	[/tunupa|volcan|vulcao/, Volcano],
+	[/lagoon|laguna|laguan|lagoa/, Waves],
+	[/rainbow|colores|colorida|\bcores\b|arco\s?iris/, Mountain],
+	[/moon|luna|\blua\b|piedras rojas|pedras vermelhas/, Mountain],
 	[
-		"path",
-		{
-			d: "M7 10V7a5 5 0 0 1 10 0v3c1 3 2 5 1 8-1 4-11 4-12 0-1-3 0-5 1-8Zm0 1-4 5m14-5 4 5M8 21l-2 1m10-1 2 1m-8-13 2 2 2-2",
-			key: "body",
-		},
+		/iquitos|maldonado|amazon|tambopata|\bmanu\b|selva|rainforest|jungle/,
+		Trees,
 	],
-	["path", { d: "M9 6h.01M15 6h.01M9 17c0-6 6-6 6 0", key: "details" }],
-]);
-const Parrot = createLucideIcon("Parrot", [
-	[
-		"path",
-		{
-			d: "M9 19 6 23l1-9V7a5 5 0 0 1 10 0v2h-4V7m4-2c3 0 4 2 4 4h-4M8 10c7-4 10 7 3 8H7m4 0v3m-6 0h12",
-			key: "parrot",
-		},
-	],
-	["circle", { cx: "13", cy: "5", r: ".5", key: "eye" }],
-]);
-const Llama = createLucideIcon("Llama", [
-	[
-		"path",
-		{
-			d: "M5 13h8V6l2-2V1l2 3h3v5h-3v8l-2 2v3h-2v-5H7v5H5v-5l-2-2v-4m4 2v2h5v-2",
-			key: "llama",
-		},
-	],
-	["path", { d: "M17 6h.01", key: "eye" }],
-]);
-const Hiker = createLucideIcon("Hiker", [
-	["circle", { cx: "13", cy: "3", r: "2", key: "head" }],
-	[
-		"path",
-		{
-			d: "m10 8 3-1 2 4 3 1m-8-4-2 6 5 2 1 6m-6-8-3 7m7-13-2 6m9-5-2 13M7 7l-2 5 3 1",
-			key: "hiker",
-		},
-	],
+	[/uyuni|salar|salt flat/, LandPlot],
+	[/nazca/, Plane],
+	[/paracas|ballestas|titicaca|\bpuno\b/, Sailboat],
+	[/arequipa|arquipa|colca/, Volcano],
+	[/\bica\b|huacachina|atacama|desert/, Sun],
+	[/machu picchu|pisac|ollantaytambo|sacsayhuaman/, MachuPicchu],
+	[/cusco|cuzco|city tour/, Landmark],
+	[/\blima\b/, Building2],
+	[/trek|hiking|caminata|trilha|caminhada/, Footprints],
+];
+
+function getMenuIcon(link: Link): LucideIcon {
+	// URLs supply destination names omitted from short or translated labels.
+	let pathname = "";
+	try {
+		pathname = decodeURIComponent(
+			new URL(link.url, "https://dreamy.tours/").pathname,
+		);
+	} catch {
+		// A malformed URL must not break the rest of the navigation.
+	}
+	const label = normalize(link.label);
+	const text = `${label} ${normalize(pathname)}`;
+	const information = informationRules.find(([pattern]) => pattern.test(text));
+	if (information) return information[1];
+
+	// A desert-focused title keeps its theme even if a translated slug lists
+	// another stop that is not present in the other language versions.
+	if (/desiert|desert/.test(label) && !/uyuni|salar|salt flat/.test(label))
+		return Sun;
+
+	const regionCount = destinationRegions.filter((pattern) =>
+		pattern.test(text),
+	).length;
+	const countryCircuit =
+		/^(?:(?:exploring|explorando|tours?|pacotes?|paquetes?|packages?)\s+)*(?:peru|bolivia)\s+\d/.test(
+			label,
+		);
+	if (regionCount > 1 || countryCircuit) return Route;
+
+	return tourRules.find(([pattern]) => pattern.test(text))?.[1] ?? Route;
+}
+
+// Every alternative stays within the same activity or travel theme.
+const circuitIcons: LucideIcon[] = [
+	Route,
+	MapIcon,
+	MapPinned,
+	Waypoints,
+	Compass,
+	Signpost,
+	Milestone,
+	MapPin,
+	Navigation,
+	Luggage,
+	Backpack,
+	Bus,
+	TrainFront,
+	Ticket,
+	Hotel,
+	Flag,
+];
+const hikingIcons: LucideIcon[] = [
+	Footprints,
+	MountainSnow,
+	Mountain,
+	Backpack,
+	Tent,
+	Compass,
+	Flag,
+	Binoculars,
+	Route,
+	MapIcon,
+	Signpost,
+];
+const themeAlternatives = new Map<LucideIcon, LucideIcon[]>([
+	[Route, circuitIcons],
+	[Footprints, hikingIcons],
+	[MountainSnow, hikingIcons],
+	[Mountain, [Mountain, MountainSnow, LandPlot, Sun, Binoculars, Footprints]],
+	[MachuPicchu, [MachuPicchu, Landmark, MapPinned, Footprints, Binoculars]],
+	[Landmark, [Landmark, MachuPicchu, Building2, MapPinned]],
+	[Building2, [Building2, Landmark, MapPinned, MapIcon]],
+	[Waves, [Waves, Droplets, Sailboat, Ship, LandPlot, Binoculars]],
+	[Sailboat, [Sailboat, Ship, Waves, Binoculars]],
+	[Trees, [Trees, Leaf, Binoculars, Footprints, Backpack]],
+	[Volcano, [Volcano, MountainSnow, Mountain, LandPlot, Binoculars]],
+	[Sun, [Sun, Sunrise, LandPlot, Mountain, Binoculars]],
+	[LandPlot, [LandPlot, Sun, Mountain, MapPinned]],
+	[Droplets, [Droplets, Waves, LandPlot]],
+	[Telescope, [Telescope, Binoculars]],
+	[Wine, [Wine, Leaf]],
+	[Bike, [Bike, Backpack, Mountain, Footprints]],
+	[Plane, [Plane, MapIcon, Binoculars]],
+	[LockKeyhole, [LockKeyhole, ShieldCheck, FileCheck2]],
+	[FileCheck2, [FileCheck2, BookOpen, ShieldCheck]],
 ]);
 
-// Specific destinations precede broad words like "tour" or "Machu Picchu".
-const rules: [RegExp, LucideIcon[]][] = [
-	[/jungle|bicicl/, [Bike, Route]],
-	[/lares|huchuy/, [Llama, Footprints]],
-	[/salkantay/, [MountainSnow, Tent, Backpack]],
-	[/choquequirao/, [Landmark, BrickWall]],
-	[/rainbow|colores|colorida|arco.?iris/, [Sparkles, Mountain]],
-	[/ausangate/, [Mountain, Tent, MountainSnow]],
-	[
-		/short inca|inca.*2 (?:days|dias)|inca corto|inca curto/,
-		[Footprints, Hiker],
-	],
-	[/inca trail|camino inca|caminho inca|trilha inca/, [Hiker, Backpack, Route]],
-	[/humantay|lagoon|laguna|lagoa/, [Waves, Sailboat]],
-	[/nazca/, [Compass, MapIcon]],
-	[/paracas/, [Sailboat, Ship]],
-	[/arequipa|arquipa|tunupa|volcan/, [Volcano, MountainSnow]],
-	[/puno|titicaca/, [Ship, Waves, Sailboat]],
-	[/\bica\b/, [Penguin, Sun]],
-	[/iquitos/, [Parrot, Leaf]],
-	[/maldonado|amazon/, [Trees, Sprout, Leaf]],
-	[/cusco|cuzco|machu/, [MachuPicchu, Camera, Landmark]],
-	[/lima/, [Building2, Landmark]],
-	[/geyser|geiser|tatio/, [Sprout, Waves]],
-	[/astronom|stars|estrellas/, [Stars, Sparkles]],
-	[/moon|luna|lua/, [Mountain, Compass]],
-	[/uyuni|salar|salt/, [Waves, Sun, Mountain]],
-	[/wine|vino|vinho|tarija/, [Wine, Leaf]],
-	[/atacama|desert/, [Sun, Mountain]],
-	[/payment|pago|pagamento/, [CreditCard]],
-	[/esnna/, [ShieldCheck]],
-	[/data|datos|dados/, [LockKeyhole]],
-	[/polic|politic/, [FileCheck2, BookOpen]],
-	[/client/, [HeartHandshake, Users]],
-	[/contact/, [Phone]],
-	[/about|nosotros|sobre/, [Users, BookOpen]],
-];
+function variationScore(value: string): number {
+	let hash = 2166136261;
+	for (const char of value)
+		hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+	return hash >>> 0;
+}
 
 export function getMenuIcons(links: Link[]): LucideIcon[] {
 	const used = new Set<LucideIcon>();
-	return links.map((link) => {
-		const text = link.label
-			.normalize("NFD")
-			.replace(/[\u0300-\u036f]/g, "")
-			.toLowerCase();
-		const candidates = rules
-			.filter(([pattern]) => pattern.test(text))
-			.flatMap(([, icons]) => icons);
-		const options = [
-			...candidates,
-			Route,
-			Globe,
-			MapIcon,
-			MapPinned,
-			Compass,
-			Binoculars,
-			Backpack,
-			Camera,
-			Tent,
-		];
+	return links.map((link, index) => {
+		const primary = getMenuIcon(link);
+		// Seed by theme and position, so translated menus and SSR/client renders
+		// share a varied arrangement without changing on every page load.
+		const seed = `${primary.displayName}:${index}`;
+		const alternatives = [
+			...(themeAlternatives.get(primary) ?? [primary]),
+		].sort(
+			(a, b) =>
+				variationScore(`${seed}:${a.displayName}`) -
+				variationScore(`${seed}:${b.displayName}`),
+		);
 		const icon =
-			options.find((candidate) => !used.has(candidate)) ?? options[0];
+			[primary, ...alternatives, ...circuitIcons].find(
+				(candidate) => !used.has(candidate),
+			) ?? primary;
 		used.add(icon);
 		return icon;
 	});

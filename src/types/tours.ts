@@ -100,6 +100,7 @@ export interface Tour {
 	documentId: string;
 	titulo: string;
 	content: StrapiBlock[];
+	whyChooseTour?: string | null;
 	slug: string;
 	cardBadge?: "promocion" | "best_seller" | null;
 	orden?: number | null;
