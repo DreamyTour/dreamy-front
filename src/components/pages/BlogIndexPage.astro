@@ -9,7 +9,6 @@ import CardPost from "@/components/ui/CardPost.astro";
 import { DEFAULT_LANG, type Lang } from "@/lib/i18n";
 import { buildSEOProps } from "@/lib/seo";
 import { buildBlogIndexSchemas } from "@/lib/pageSchema";
-import { buildBlogSearchItems } from "@/lib/blogSearch";
 import type { Blog } from "@/types/blog";
 import type { BlogListProps } from "@/lib/blogRoutes";
 
@@ -20,7 +19,6 @@ interface Props extends BlogListProps {
 const {
   page,
   languagePageCounts,
-  searchBlogs,
   allCategories,
   categoryPostCounts,
   totalPostCount,
@@ -29,7 +27,6 @@ const {
 } = Astro.props;
 
 const blogsList = page.data;
-const blogSearchItems = buildBlogSearchItems(searchBlogs, lang);
 const featuredBlogs = page.currentPage === 1 ? blogsList.slice(0, 3) : [];
 const remainingBlogs =
   featuredBlogs.length > 0 ? blogsList.slice(3) : blogsList;
@@ -118,7 +115,6 @@ const seoProps = buildSEOProps({
         <div class="lg:sticky lg:top-24">
           <BlogSearch
             client:load
-            items={blogSearchItems}
             lang={lang}
             targetId="blog-index-search-results"
             defaultContentId="blog-index-default-posts"

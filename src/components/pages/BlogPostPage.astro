@@ -19,7 +19,6 @@ import { serializeJsonForHtml } from "@/lib/html";
 import { currentEnglishCmsHref } from "@/lib/legacyEnglishLinks";
 import type { BlogPostProps } from "@/lib/blogRoutes";
 import { buildSEOProps } from "@/lib/seo";
-import { buildBlogSearchItems } from "@/lib/blogSearch";
 import { groupStrapiRichTextBlocks, normalizeLists } from "@/lib/strapiBlocks";
 import type { Blog, CategoryBlog } from "@/types/blog";
 import type { Imagen } from "@/types/common";
@@ -104,7 +103,6 @@ function getYouTubeVideoId(url: string | undefined): string | null {
 const {
   blog,
   lang,
-  searchBlogs,
   allCategories,
   slugMap,
   relatedBlogs,
@@ -131,7 +129,6 @@ const seoProps = buildSEOProps({
 });
 const tocHeadings = extractHeadings(blog.contenido);
 const hero = getHeroImage(blog.portadaImage, blog.titulo);
-const blogSearchItems = buildBlogSearchItems(searchBlogs, lang);
 ---
 
 <Layout
@@ -244,7 +241,6 @@ const blogSearchItems = buildBlogSearchItems(searchBlogs, lang);
         <div class="flex min-w-0 flex-col gap-5">
           <BlogSearch
             client:load
-            items={blogSearchItems}
             lang={lang}
             targetId="blog-post-search-results"
             defaultContentId="blog-post-default-content"

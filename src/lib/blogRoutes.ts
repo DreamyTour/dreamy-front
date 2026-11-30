@@ -35,7 +35,6 @@ export type BlogListProps = {
 	languagePageCounts: LocalizedPageCounts;
 	page: PaginatedBlogPage;
 	lang: Lang;
-	searchBlogs: Blog[];
 	allCategories: CategoryBlog[];
 	socialLogos: Logo[];
 	categoryPostCounts: Record<string, number>;
@@ -45,7 +44,6 @@ export type BlogListProps = {
 export type BlogPostProps = {
 	blog: Blog;
 	lang: Lang;
-	searchBlogs: Blog[];
 	allCategories: CategoryBlog[];
 	slugMap: Record<string, string>;
 	globalData: GlobalData;
@@ -58,7 +56,6 @@ export type BlogCategoryProps = {
 	languagePageCounts: LocalizedPageCounts;
 	page: PaginatedBlogPage;
 	lang: Lang;
-	searchBlogs: Blog[];
 	allCategories: CategoryBlog[];
 	currentCategory: CategoryBlog;
 	categorySlug: string;
@@ -68,7 +65,7 @@ export type BlogCategoryProps = {
 	totalPostCount: number;
 };
 
-async function fetchBlogs(lang: string) {
+export async function fetchBlogs(lang: Lang) {
 	const blogs = await fetchAllStrapi<Blog>({
 		endpoint: "posts",
 		locale: lang,
@@ -187,7 +184,6 @@ export async function getBlogIndexPaths({
 				props: {
 					languagePageCounts,
 					lang,
-					searchBlogs: blogsList,
 					allCategories,
 					socialLogos: getSocialLogos(globalData),
 					categoryPostCounts: getCategoryPostCounts(blogsList),
@@ -221,7 +217,6 @@ export async function getBlogPostPaths({ localized }: { localized: boolean }) {
 				props: {
 					blog,
 					lang: lang as Lang,
-					searchBlogs: blogsList,
 					allCategories: categoriesByLang[lang] || [],
 					slugMap: slugsByDocId[blog.documentId] ?? {},
 					globalData: globalDataByLang[lang],
@@ -277,7 +272,6 @@ export async function getBlogCategoryPaths({
 			const sharedProps = {
 				languagePageCounts,
 				lang,
-				searchBlogs: blogsList,
 				allCategories,
 				currentCategory: category,
 				categorySlug,

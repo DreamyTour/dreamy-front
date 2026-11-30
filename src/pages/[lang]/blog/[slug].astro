@@ -14,7 +14,6 @@ const lang = isValidLang(Astro.params.lang) ? Astro.params.lang : DEFAULT_LANG;
 <BlogPostPage
   blog={props.blog}
   lang={props.lang ?? lang}
-  searchBlogs={props.searchBlogs}
   allCategories={props.allCategories}
   slugMap={props.slugMap}
   globalData={props.globalData}

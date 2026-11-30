@@ -8,7 +8,6 @@ import { DEFAULT_LANG, type Lang } from "@/lib/i18n";
 import { getImageSrcSet, getImageUrl } from "@/lib/helpers";
 import { buildSEOProps } from "@/lib/seo";
 import { buildBlogCategorySchemas } from "@/lib/pageSchema";
-import { buildBlogSearchItems } from "@/lib/blogSearch";
 import { serializeJsonForHtml } from "@/lib/html";
 import type { Blog } from "@/types/blog";
 import type { BlogCategoryProps } from "@/lib/blogRoutes";
@@ -20,7 +19,6 @@ interface Props extends BlogCategoryProps {
 const {
   page,
   languagePageCounts,
-  searchBlogs,
   allCategories,
   currentCategory,
   categorySlug,
@@ -32,7 +30,6 @@ const {
 } = Astro.props;
 
 const blogsList = page.data;
-const blogSearchItems = buildBlogSearchItems(searchBlogs, lang);
 const heroImage = currentCategory?.imagenDestacada
   ? getImageUrl(currentCategory.imagenDestacada)
   : "";
@@ -172,7 +169,6 @@ const seoProps =
           <div class="lg:sticky lg:top-24">
             <BlogSearch
               client:load
-              items={blogSearchItems}
               lang={lang}
               targetId="blog-category-search-results"
               defaultContentId="blog-category-default-posts"

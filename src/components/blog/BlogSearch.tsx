@@ -5,7 +5,6 @@ import type { Lang } from "@/lib/i18n";
 import Pagination from "./Pagination";
 
 interface Props {
-	items: BlogSearchItem[];
 	lang: Lang;
 	targetId: string;
 	defaultContentId: string;
@@ -22,6 +21,8 @@ const copy = {
 		placeholder: "Destino, guía o consejo",
 		button: "Buscar",
 		required: "Escribe algo para buscar.",
+		loading: "Buscando artículos…",
+		unavailable: "No pudimos cargar la búsqueda. Inténtalo de nuevo.",
 		results: "Resultados de búsqueda",
 		resultFor: "Resultados para",
 		result: "resultado",
@@ -36,6 +37,8 @@ const copy = {
 		placeholder: "Destination, guide or tip",
 		button: "Search",
 		required: "Write something to search for.",
+		loading: "Searching articles…",
+		unavailable: "We couldn’t load the search. Please try again.",
 		results: "Search results",
 		resultFor: "Results for",
 		result: "result",
@@ -50,6 +53,8 @@ const copy = {
 		placeholder: "Destino, guia ou dica",
 		button: "Pesquisar",
 		required: "Escreva algo para pesquisar.",
+		loading: "Pesquisando artigos…",
+		unavailable: "Não foi possível carregar a pesquisa. Tente novamente.",
 		results: "Resultados da pesquisa",
 		resultFor: "Resultados para",
 		result: "resultado",
@@ -60,6 +65,27 @@ const copy = {
 		readingTime: "min de leitura",
 	},
 } satisfies Record<Lang, Record<string, string>>;
+
+const indexes = new Map<Lang, Promise<BlogSearchItem[]>>();
+
+function loadSearchIndex(lang: Lang): Promise<BlogSearchItem[]> {
+	const cached = indexes.get(lang);
+	if (cached) return cached;
+
+	const request = fetch(`/blog-search-index/${lang}.json`)
+		.then(async (response) => {
+			if (!response.ok) throw new Error("Blog search index unavailable");
+			const items = await response.json();
+			if (!Array.isArray(items)) throw new Error("Invalid blog search index");
+			return items;
+		})
+		.catch((error) => {
+			indexes.delete(lang);
+			throw error;
+		});
+	indexes.set(lang, request);
+	return request;
+}
 
 function normalizeSearchText(value: string) {
 	return value
@@ -188,7 +214,6 @@ function BlogSearchCard({ item, lang }: { item: BlogSearchItem; lang: Lang }) {
 }
 
 export default function BlogSearch({
-	items,
 	lang,
 	targetId,
 	defaultContentId,
@@ -201,6 +226,10 @@ export default function BlogSearch({
 	const [target, setTarget] = useState<HTMLElement | null>(null);
 	const [query, setQuery] = useState("");
 	const [error, setError] = useState("");
+	const [searchStatus, setSearchStatus] = useState<"loading" | "error" | null>(
+		null,
+	);
+	const searchSequence = useRef(0);
 	const [hasSearched, setHasSearched] = useState(false);
 	const [results, setResults] = useState<BlogSearchItem[]>([]);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -243,11 +272,13 @@ export default function BlogSearch({
 		setError(t.required);
 	}
 
-	function handleSubmit(event: FormSubmitEvent) {
+	async function handleSubmit(event: FormSubmitEvent) {
 		event.preventDefault();
+		const sequence = ++searchSequence.current;
 		const cleanQuery = query.trim();
 
 		if (!cleanQuery) {
+			setSearchStatus(null);
 			inputRef.current?.setCustomValidity(t.required);
 			setError(t.required);
 			inputRef.current?.focus();
@@ -255,6 +286,16 @@ export default function BlogSearch({
 		}
 
 		clearFieldError();
+		setSearchStatus("loading");
+		let items: BlogSearchItem[];
+		try {
+			items = await loadSearchIndex(lang);
+		} catch {
+			if (sequence === searchSequence.current) setSearchStatus("error");
+			return;
+		}
+		if (sequence !== searchSequence.current) return;
+		setSearchStatus(null);
 		const searchTerms = normalizeSearchText(cleanQuery)
 			.split(/\s+/)
 			.filter(Boolean);
@@ -275,6 +316,8 @@ export default function BlogSearch({
 	}
 
 	function clearSearch() {
+		searchSequence.current++;
+		setSearchStatus(null);
 		setQuery("");
 		setResults([]);
 		setCurrentPage(1);
@@ -358,6 +401,9 @@ export default function BlogSearch({
 							name="blog-search"
 							type="search"
 							value={query}
+							onFocus={() => {
+								void loadSearchIndex(lang).catch(() => {});
+							}}
 							onChange={(event) => {
 								setQuery(event.target.value);
 								clearFieldError();
@@ -390,10 +436,15 @@ export default function BlogSearch({
 					</div>
 					<p
 						id={errorId}
-						role={error ? "alert" : undefined}
-						className="mt-2 min-h-5 text-sm text-destructive"
+						role="status"
+						className={`mt-2 min-h-5 text-sm ${searchStatus === "loading" ? "text-muted-foreground" : "text-destructive"}`}
 					>
-						{error}
+						{error ||
+							(searchStatus === "loading"
+								? t.loading
+								: searchStatus === "error"
+									? t.unavailable
+									: "")}
 					</p>
 				</form>
 			</section>
