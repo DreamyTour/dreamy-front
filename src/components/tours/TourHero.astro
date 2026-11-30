@@ -30,6 +30,12 @@ const breadcrumbCopy = {
   pt: { home: "Início", ariaLabel: "Trilha de navegação" },
 } as const;
 const breadcrumbLabels = breadcrumbCopy[lang] ?? breadcrumbCopy.en;
+const whyChooseTitle = {
+  es: "¿Por qué elegir este tour?",
+  en: "Why choose this tour?",
+  pt: "Por que escolher este tour?",
+}[lang];
+const whyChooseText = tour.whyChooseTour?.trim();
 
 const ctaLabels = {
   en: {
@@ -39,44 +45,44 @@ const ctaLabels = {
     contactText:
       "Tell us your travel date and we will help you plan the next step.",
     benefits: [
-      "No hidden fees",
-      "Instant confirmation",
-      "Discover and Join the adventure today",
-      "Local expert guides",
-      "Help choosing your travel date",
-      "Itinerary and tour details",
-      "Advice to prepare for your trip",
+      "Clear information on prices and included services",
+      "Advice on choosing your travel date",
+      "Guidance on availability and reservations",
+      "Support from professional local guides",
+      "Route and itinerary details",
+      "Recommendations to prepare for your trip",
+      "Personal assistance with your questions",
     ],
   },
   es: {
     book: "Reservar online",
     whatsapp: "Consultar ahora",
-    contactTitle: "Contactanos",
+    contactTitle: "Contáctanos",
     contactText:
-      "Cuentanos tu fecha de viaje y te ayudamos con el siguiente paso.",
+      "Cuéntanos tu fecha de viaje y te ayudamos con el siguiente paso.",
     benefits: [
-      "Sin cargos ocultos",
-      "Confirmación instantánea",
-      "Descubre y únete a la aventura hoy",
-      "Guías expertos locales",
-      "Ayuda para elegir tu fecha de viaje",
-      "Información sobre la ruta y el itinerario",
-      "Consejos para preparar tu viaje",
+      "Información clara sobre precios y servicios incluidos",
+      "Asesoría para elegir tu fecha de viaje",
+      "Orientación sobre disponibilidad y reservas",
+      "Acompañamiento de guías locales profesionales",
+      "Detalles de la ruta y el itinerario",
+      "Recomendaciones para preparar tu viaje",
+      "Atención personalizada para resolver tus dudas",
     ],
   },
   pt: {
     book: "Reservar online",
     whatsapp: "Consultar agora",
     contactTitle: "Fale conosco",
-    contactText: "Conte-nos sua data de viagem e ajudamos com o proximo passo.",
+    contactText: "Conte-nos sua data de viagem e ajudamos com o próximo passo.",
     benefits: [
-      "Sem taxas ocultas",
-      "Confirmação instantânea",
-      "Descubra e junte-se à aventura hoje",
-      "Guias especialistas locais",
-      "Ajuda para escolher sua data de viagem",
-      "Informações sobre a rota e o itinerário",
-      "Dicas para preparar sua viagem",
+      "Informações claras sobre preços e serviços incluídos",
+      "Orientação para escolher sua data de viagem",
+      "Informações sobre disponibilidade e reservas",
+      "Acompanhamento de guias locais profissionais",
+      "Detalhes da rota e do itinerário",
+      "Recomendações para preparar sua viagem",
+      "Atendimento personalizado para esclarecer suas dúvidas",
     ],
   },
 };
@@ -220,15 +226,56 @@ const bookingHref = getIncaTrailBookingConfig(tour.slug)
     class="tour-hero-content mx-auto mt-5 grid max-w-8xl items-stretch gap-5 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,30%)] lg:gap-8"
   >
     <div
-      class="h-full rounded-sm bg-background p-4 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.18)] lg:p-5"
+      class="tour-intro-card flex min-w-0 flex-col rounded-2xl border border-slate-300 bg-background p-5 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.12)] lg:p-6"
     >
-      <p class="text-base leading-relaxed text-slate-800 md:text-[1.05rem]">
+      <p class="text-base font-normal leading-7 text-muted-foreground">
         <StrapiRichTextInline nodes={tour.content || []} />
       </p>
+      {
+        whyChooseText && (
+          <section class="mt-6 sm:mt-7" aria-labelledby="tour-why-choose-title">
+            <div class="flex items-center gap-3 sm:gap-4">
+              <div class="tour-why-ribbon flex min-w-0 items-center gap-2.5 rounded-l-xl bg-primary py-2.5 pl-3 pr-7 text-white sm:gap-3 sm:pl-3.5 sm:pr-8">
+                <span
+                  class="grid size-7 shrink-0 place-items-center rounded-full bg-white/15 ring-1 ring-inset ring-white/20 sm:size-8"
+                  aria-hidden="true"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="size-4 sm:size-4.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9.5 9a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5" />
+                    <path d="M12 16.5h.01" />
+                  </svg>
+                </span>
+                <h2
+                  id="tour-why-choose-title"
+                  class="m-0 text-balance text-base font-normal leading-6 text-white"
+                >
+                  {whyChooseTitle}
+                </h2>
+              </div>
+              <span
+                class="tour-why-trail hidden h-px min-w-6 flex-1 sm:block"
+                aria-hidden="true"
+              />
+            </div>
+            <p class="mb-0 mt-4 whitespace-pre-line break-words text-base font-normal leading-7 text-muted-foreground">
+              {whyChooseText}
+            </p>
+          </section>
+        )
+      }
     </div>
 
     <aside
-      class="tour-contact-card rounded-lg bg-background p-5 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.18)] lg:p-5"
+      class="tour-contact-card min-w-0 rounded-2xl border border-slate-300 bg-background p-5 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.12)] lg:p-6"
     >
       <p
         class="text-xs font-extrabold uppercase tracking-[0.16em] text-primary"
@@ -301,6 +348,26 @@ const bookingHref = getIncaTrailBookingConfig(tour.slug)
 </section>
 
 <style is:inline>
+  .tour-hero-container .tour-why-ribbon {
+    clip-path: polygon(
+      0 0,
+      calc(100% - 0.75rem) 0,
+      100% 50%,
+      calc(100% - 0.75rem) 100%,
+      0 100%
+    );
+  }
+
+  .tour-hero-container .tour-why-trail {
+    background: repeating-linear-gradient(
+      to right,
+      color-mix(in oklab, var(--primary) 35%, transparent) 0 0.5rem,
+      transparent 0.5rem 1rem
+    );
+    -webkit-mask-image: linear-gradient(to right, black, transparent);
+    mask-image: linear-gradient(to right, black, transparent);
+  }
+
   .tour-breadcrumb {
     scrollbar-width: none;
   }

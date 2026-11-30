@@ -1,4 +1,6 @@
 ---
+import { serializeJsonForHtml } from "@/lib/html";
+
 type AboutLang = "es" | "en" | "pt";
 
 interface Props {
@@ -22,12 +24,12 @@ const copyByLang = {
       role: "Director comercial",
       imageAlt: "Mark Luna, director comercial de Dreamy Tours",
     },
-    eyebrow: "Profesionales",
-    title: "Un equipo detrás de cada viaje",
+    eyebrow: "Conoce a nuestro equipo",
+    title: "Las personas que te acompañan",
     paragraphs: [
-      "Una buena experiencia de viaje comienza con un buen equipo.",
-      "En Dreamy Tours contamos con profesionales dedicados a la atención al cliente, reservas, operaciones y coordinación de servicios turísticos.",
-      "Trabajamos de manera conjunta para que cada detalle del itinerario esté correctamente organizado y para poder brindar asistencia cuando nuestros viajeros la necesiten.",
+      "Detrás de cada recorrido hay personas que se ilusionan con recibirte y ayudarte a conocer nuestros destinos.",
+      "Nuestro equipo de atención y reservas te orienta desde las primeras consultas. Quienes coordinan tu recorrido preparan los servicios y te brindan asistencia durante el viaje.",
+      "También contamos con personas que cuidan nuestra web, comparten ideas para tus próximas aventuras y organizan la documentación de tu reserva. Aquí puedes conocernos.",
     ],
     technology: "Tecnología & IT",
     technologyRoles: ["Web Developer", "Web Master & SEO", "Social Manager"],
@@ -72,12 +74,12 @@ const copyByLang = {
       role: "Commercial Director",
       imageAlt: "Mark Luna, Commercial Director of Dreamy Tours",
     },
-    eyebrow: "Travel professionals",
-    title: "A team behind every journey",
+    eyebrow: "Meet our team",
+    title: "The people by your side",
     paragraphs: [
-      "A great travel experience starts with a great team.",
-      "At Dreamy Tours, our specialists work across traveler care, reservations, operations and tourism service coordination.",
-      "We work as one team to keep every itinerary detail organized and provide support whenever our travelers need it.",
+      "Behind every journey are people who look forward to welcoming you and helping you discover our destinations.",
+      "Our traveler care and reservations team guides you from your first enquiries. Those coordinating your journey arrange the services and assist you during your trip.",
+      "Our team also takes care of our website, shares ideas for your next adventure and organizes your booking documents. Meet us here.",
     ],
     technology: "Technology & IT",
     technologyRoles: [
@@ -125,12 +127,12 @@ const copyByLang = {
       role: "Diretor comercial",
       imageAlt: "Mark Luna, diretor comercial da Dreamy Tours",
     },
-    eyebrow: "Profissionais",
-    title: "Uma equipe por trás de cada viagem",
+    eyebrow: "Conheça nossa equipe",
+    title: "As pessoas que acompanham você",
     paragraphs: [
-      "Uma boa experiência de viagem começa com uma boa equipe.",
-      "Na Dreamy Tours, contamos com profissionais dedicados ao atendimento ao cliente, reservas, operações e coordenação de serviços turísticos.",
-      "Trabalhamos de forma integrada para garantir que cada detalhe do roteiro esteja devidamente organizado e para oferecer assistência sempre que nossos viajantes precisarem.",
+      "Por trás de cada percurso há pessoas que têm prazer em receber você e ajudar a conhecer nossos destinos.",
+      "Nossa equipe de atendimento e reservas orienta você desde as primeiras consultas. Quem coordena seu percurso prepara os serviços e oferece assistência durante a viagem.",
+      "Também contamos com pessoas que cuidam do nosso site, compartilham ideias para suas próximas aventuras e organizam a documentação da sua reserva. Aqui você pode nos conhecer.",
     ],
     technology: "Tecnologia e TI",
     technologyRoles: [
@@ -168,6 +170,9 @@ const copyByLang = {
 } as const;
 
 const copy = copyByLang[lang];
+
+const siteUrl = Astro.site ?? new URL("https://dreamy.tours");
+const yuriAnchor = "yuri-alata";
 
 const technologyTeam = [
   {
@@ -215,6 +220,24 @@ const technologyTeam = [
     tagLabel: copy.socialTools,
   },
 ];
+
+// Describe the existing team card without changing its visible content.
+const yuri = technologyTeam[1];
+const yuriSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": new URL("/#person-yuri-alata", siteUrl).href,
+  name: yuri.name,
+  jobTitle: yuri.role,
+  image: new URL(yuri.image, siteUrl).href,
+  url: new URL(`${Astro.url.pathname}#${yuriAnchor}`, siteUrl).href,
+  worksFor: {
+    "@type": "Organization",
+    "@id": new URL("/#organization", siteUrl).href,
+    name: "Dreamy Tours",
+    url: new URL("/", siteUrl).href,
+  },
+};
 
 const operatingDepartments = [
   {
@@ -264,8 +287,14 @@ const operatingDepartments = [
 ];
 ---
 
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={serializeJsonForHtml(yuriSchema)}
+/>
+
 <section
-  class="mx-auto max-w-7xl px-6 pb-4 pt-12 md:pt-16"
+  class="mx-auto max-w-7xl px-6 py-12 md:py-16"
   aria-labelledby="manager-message-title"
 >
   <div
@@ -332,14 +361,18 @@ const operatingDepartments = [
             class="pointer-events-none absolute left-1/2 top-[-1.4rem] -translate-x-1/2 font-serif text-5xl leading-none text-secondary"
             aria-hidden="true">“</span
           >
-          <p class="m-0 w-full text-xl font-semibold italic leading-8 text-foreground md:text-2xl md:leading-9">
+          <p
+            class="m-0 w-full text-xl font-semibold italic leading-8 text-foreground md:text-2xl md:leading-9"
+          >
             {copy.manager.quote}
           </p>
         </blockquote>
 
-        <div class="mt-7 max-w-2xl text-pretty leading-7 text-muted-foreground md:text-lg md:leading-8">
+        <div
+          class="mt-7 max-w-2xl text-pretty leading-7 text-muted-foreground md:text-lg md:leading-8"
+        >
           <p class="!m-0">{copy.manager.paragraphs[0]}</p>
-            <p class="!mb-0 !mt-8">{copy.manager.paragraphs[1]}</p>
+          <p class="!mb-0 !mt-8">{copy.manager.paragraphs[1]}</p>
         </div>
       </div>
     </div>
@@ -350,17 +383,19 @@ const operatingDepartments = [
   class="mx-auto max-w-7xl px-6 py-12 md:py-16"
   aria-labelledby="about-team-title"
 >
-  <div class="mx-auto max-w-2xl text-center">
+  <div class="mx-auto max-w-3xl text-center">
     <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary">
       {copy.eyebrow}
     </p>
     <h2
       id="about-team-title"
-      class="mt-3 text-3xl font-bold tracking-tight md:text-5xl"
+      class="mt-3 text-balance text-4xl font-bold tracking-tight md:text-5xl"
     >
       {copy.title}
     </h2>
-    <div class="mt-4 space-y-4 leading-7 text-muted-foreground">
+    <div
+      class="mt-6 space-y-5 text-pretty leading-8 text-muted-foreground md:text-lg"
+    >
       <p class="m-0">{copy.paragraphs[0]}</p>
       <p class="m-0">{copy.paragraphs[1]}</p>
       <p class="m-0">{copy.paragraphs[2]}</p>
@@ -370,7 +405,7 @@ const operatingDepartments = [
       aria-hidden="true"></span>
   </div>
 
-  <section class="mt-10" aria-labelledby="department-tecnologia">
+  <section class="mt-10 md:mt-12" aria-labelledby="department-tecnologia">
     <div class="mb-6 flex items-center gap-3">
       <span class="h-8 w-1 rounded-full bg-secondary" aria-hidden="true"
       ></span><h3 id="department-tecnologia" class="text-xl font-bold">
@@ -380,7 +415,10 @@ const operatingDepartments = [
     <ul class="grid list-none gap-6 p-0 md:grid-cols-3" role="list">
       {
         technologyTeam.map((member) => (
-          <li class="overflow-hidden rounded-2xl border border-border bg-card shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+          <li
+            id={member === yuri ? yuriAnchor : undefined}
+            class="overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-[0_16px_34px_-30px_color-mix(in_oklab,var(--foreground)_65%,transparent)] transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none"
+          >
             <img
               class="!my-0 block h-auto min-h-0 w-full object-contain object-top"
               src={member.image}
@@ -412,7 +450,7 @@ const operatingDepartments = [
 
   {
     operatingDepartments.map((department) => (
-      <section class="mt-10" aria-labelledby={department.id}>
+      <section class="mt-10 md:mt-12" aria-labelledby={department.id}>
         <div class="mb-6 flex items-center gap-3">
           <>
             <span
@@ -426,9 +464,9 @@ const operatingDepartments = [
         </div>
         <ul class="grid list-none gap-6 p-0 md:grid-cols-2" role="list">
           {department.members.map((member) => (
-            <li class="overflow-hidden rounded-2xl border border-border bg-card shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:flex">
+            <li class="overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-[0_16px_34px_-30px_color-mix(in_oklab,var(--foreground)_65%,transparent)] transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none sm:flex">
               <img
-                class="!my-0 min-h-48 w-full self-stretch object-cover sm:w-2/5"
+                class="!my-0 aspect-[4/3] w-full object-cover object-top sm:aspect-auto sm:min-h-48 sm:w-2/5 sm:self-stretch"
                 src={member.image}
                 alt={member.alt}
                 width="640"
@@ -436,7 +474,7 @@ const operatingDepartments = [
                 loading="lazy"
                 decoding="async"
               />
-              <div class="p-6">
+              <div class="min-w-0 p-6 sm:flex-1">
                 <h4 class="m-0 text-xl font-bold">{member.name}</h4>
                 <p class="mt-1 font-bold text-primary">{member.role}</p>
                 <small class="mt-3 block leading-5 text-muted-foreground">
