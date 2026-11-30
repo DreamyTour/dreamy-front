@@ -6,7 +6,7 @@ import { chromium } from "@playwright/test";
 const fixturePath = new URL("../src/pages/dev/tour-why-choose-fixture.astro", import.meta.url);
 const base = process.env.TEST_BASE_URL || "http://localhost:4321";
 const fixture = `---
-import Layout from "@/layouts/main.astro";
+import "@/styles/global.css";
 import TourHero from "@/components/tours/TourHero.astro";
 import type { Tour } from "@/types/tours";
 export const prerender = false;
@@ -14,21 +14,29 @@ if (!import.meta.env.DEV) return new Response(null, { status: 404 });
 const mode = Astro.url.searchParams.get("mode") ?? "short";
 const lang = Astro.url.searchParams.get("lang") === "pt" ? "pt" : Astro.url.searchParams.get("lang") === "en" ? "en" : "es";
 const sentence = "Descubre paisajes andinos y conoce las tradiciones de las comunidades locales durante el recorrido. ";
-const whyChooseTour = mode === "empty" ? "" : mode === "whitespace" ? "   " : mode === "long" ? sentence.repeat(10).slice(0, 599) + "." : mode === "markup" ? '<script>window.fixtureInjected=true</script>' : sentence;
+const richText = {
+  es: "**Guías locales** [Más información](/es/contacto/) https://dreamy.tours/es/",
+  en: "**Local guides** [Learn more](/plan-your-trip/) https://dreamy.tours/",
+  pt: "**Guias locais** [Saiba mais](/pt/planeje-sua-viagem/) https://dreamy.tours/pt/",
+}[lang];
+const whyChooseTour = mode === "empty" ? "" : mode === "whitespace" ? "   " : mode === "long" ? sentence.repeat(10).slice(0, 599) + "." : mode === "markup" ? '<script>window.fixtureInjected=true</script>' : mode === "rich" ? richText + " [blocked](javascript:alert(1))" : sentence;
 const tour = {
   titulo: "Lares Trek a Machu Picchu 4 Días: paisajes andinos, comunidades y aventura en una ruta con un nombre extenso",
   slug: "tour-why-choose-fixture",
-  content: [{ type: "paragraph", children: [{ type: "text", text: sentence.repeat(4) }] }],
+  content: [{ type: "paragraph", children: [{ type: "text", text: mode === "rich" ? richText : sentence.repeat(4) }] }],
   whyChooseTour,
   categories: [],
 } as unknown as Tour;
 const heroImage = { src: "/dreamy-tours-web-og.jpg", width: 1260, height: 600, sizes: "100vw", alt: "Tour fixture" };
 ---
-<Layout lang={lang} seo={{ title: "Tour fixture", robots: "noindex,nofollow" }}>
-  <main class="mx-auto max-w-7xl px-6">
-    <TourHero tour={tour} heroImage={heroImage} lang={lang} />
-  </main>
-</Layout>
+<html lang={lang}>
+  <head><meta charset="utf-8" /><title>Tour fixture</title><meta name="robots" content="noindex,nofollow" /></head>
+  <body>
+    <main class="mx-auto max-w-7xl px-6">
+      <TourHero tour={tour} heroImage={heroImage} lang={lang} />
+    </main>
+  </body>
+</html>
 `;
 
 await writeFile(fixturePath, fixture, { flag: "wx" });
@@ -77,7 +85,21 @@ try {
     assert.equal(benefits[0].trim(), firstBenefit);
     assert.equal(/instant|instantânea|instantánea/i.test(benefits.join(" ")), false);
   }
-  console.log("Localized fixed headings OK. No CMS documents modified.");
+  for (const [lang, strong, link, path, url] of [
+    ["es", "Guías locales", "Más información", "/es/contacto/", "https://dreamy.tours/es/"],
+    ["en", "Local guides", "Learn more", "/plan-your-trip/", "https://dreamy.tours/"],
+    ["pt", "Guias locais", "Saiba mais", "/pt/planeje-sua-viagem/", "https://dreamy.tours/pt/"],
+  ]) {
+    await page.goto(base + "/dev/tour-why-choose-fixture/?mode=rich&lang=" + lang, { waitUntil: "domcontentloaded" });
+    for (const section of [".tour-intro-card > p", '[aria-labelledby="tour-why-choose-title"] p']) {
+      const copy = page.locator(section);
+      assert.equal(await copy.locator("strong").textContent(), strong);
+      assert.equal(await copy.getByRole("link", { name: link, exact: true }).getAttribute("href"), path);
+      assert.equal(await copy.getByRole("link", { name: url, exact: true }).getAttribute("href"), url);
+      assert.equal(await copy.getByRole("link", { name: "blocked" }).count(), 0);
+    }
+  }
+  console.log("Localized headings, bold text and safe links verified. No CMS documents modified.");
 } finally {
   await browser?.close();
   await unlink(fixturePath);

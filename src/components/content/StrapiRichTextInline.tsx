@@ -1,3 +1,4 @@
+import { Lexer, type Token } from "marked";
 import * as React from "react";
 
 type RichTextNode = {
@@ -14,6 +15,7 @@ type RichTextNode = {
 
 interface Props {
 	nodes: RichTextNode[];
+	markdown?: boolean;
 }
 
 const linkClassName =
@@ -23,17 +25,52 @@ function getSafeLinkHref(url: string | undefined): string | undefined {
 	const href = url?.trim();
 	if (!href) return undefined;
 
-	const scheme = href.match(/^([a-z][a-z\d+.-]*):/i)?.[1]?.toLowerCase();
-	return !scheme || ["http", "https", "mailto", "tel"].includes(scheme)
-		? href
-		: undefined;
+	try {
+		const { protocol } = new URL(href, "https://dreamy.tours");
+		return ["http:", "https:", "mailto:", "tel:"].includes(protocol)
+			? href
+			: undefined;
+	} catch {
+		return undefined;
+	}
 }
 
-export default function StrapiRichTextInline({ nodes }: Props) {
+function markdownNodes(tokens: Token[] = []): RichTextNode[] {
+	return tokens.map((token) => {
+		switch (token.type) {
+			case "strong":
+				return { bold: true, children: markdownNodes(token.tokens) };
+			case "em":
+				return { italic: true, children: markdownNodes(token.tokens) };
+			case "link":
+				return {
+					type: "link",
+					url: token.href,
+					children: markdownNodes(token.tokens),
+				};
+			case "escape":
+				return { text: token.text };
+			default:
+				return { text: token.raw };
+		}
+	});
+}
+
+export default function StrapiRichTextInline({
+	nodes,
+	markdown = false,
+}: Props) {
 	return nodes.map((node, index) => {
 		const text =
 			node.children && node.children.length > 0 ? (
-				<StrapiRichTextInline nodes={node.children} />
+				<StrapiRichTextInline
+					nodes={node.children}
+					markdown={markdown && node.type !== "link"}
+				/>
+			) : markdown && node.text && !node.code && node.type !== "link" ? (
+				<StrapiRichTextInline
+					nodes={markdownNodes(Lexer.lexInline(node.text))}
+				/>
 			) : (
 				node.text
 			);
@@ -60,6 +97,11 @@ export default function StrapiRichTextInline({ nodes }: Props) {
 			);
 		}
 
-		return <React.Fragment key={`${node.type}-${index}`}>{textElement}</React.Fragment>;
+		return (
+			// biome-ignore lint/suspicious/noArrayIndexKey: Inline nodes have no IDs and hold no component state.
+			<React.Fragment key={`${node.type}-${index}`}>
+				{textElement}
+			</React.Fragment>
+		);
 	});
 }
