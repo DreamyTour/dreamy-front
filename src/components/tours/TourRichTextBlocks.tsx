@@ -88,7 +88,9 @@ function isWhatToBringSection(content: StrapiBlock[], blockIndex: number) {
 		const heading = normalizeText(getBlockText(block.children || []))
 			.replace(/[¿?!.:]/g, "")
 			.trim();
-		return /^(que llevar|what to bring|o que levar)$/.test(heading);
+		return /^(que (?:(?:necesito|debo) )?llevar|what (?:to bring|(?:should|do) i (?:need to )?bring)|o que (?:(?:devo|preciso) )?levar)$/.test(
+			heading,
+		);
 	}
 	return false;
 }
