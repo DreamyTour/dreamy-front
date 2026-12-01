@@ -9,25 +9,25 @@ export const incaTrailAvailabilitySlugMap: Record<Lang, string> = {
 
 export const incaTrailAvailabilitySeoByLang: Record<Lang, SEOProps> = {
 	en: {
-		title: "Inca Trail Availability 2026 | Official Permits",
+		title: "Inca Trail Availability 2027 | Official Permits",
 		description:
-			"Check Inca Trail availability for 2026, official permit rules, advance booking requirements, related tours and reservation payment conditions.",
+			"Check Inca Trail availability for 2027, official permit rules, advance booking requirements, related tours and reservation payment conditions.",
 		type: "website",
 		lang: "en",
 		slugMap: incaTrailAvailabilitySlugMap,
 	},
 	es: {
-		title: "Disponibilidad Camino Inca 2026 | Permisos Oficiales",
+		title: "Disponibilidad Camino Inca 2027 | Permisos Oficiales",
 		description:
-			"Consulta la disponibilidad del Camino Inca 2026, reglas de permisos oficiales, requisitos de reserva, tours relacionados y condiciones del pago de reserva.",
+			"Consulta la disponibilidad del Camino Inca 2027, reglas de permisos oficiales, requisitos de reserva, tours relacionados y condiciones del pago de reserva.",
 		type: "website",
 		lang: "es",
 		slugMap: incaTrailAvailabilitySlugMap,
 	},
 	pt: {
-		title: "Disponibilidade Trilha Inca 2026 | Permissoes Oficiais",
+		title: "Disponibilidade Trilha Inca 2027 | Permissoes Oficiais",
 		description:
-			"Consulte a disponibilidade da Trilha Inca 2026, regras de permissoes oficiais, requisitos de reserva, tours relacionados e condicoes de pagamento.",
+			"Consulte a disponibilidade da Trilha Inca 2027, regras de permissoes oficiais, requisitos de reserva, tours relacionados e condicoes de pagamento.",
 		type: "website",
 		lang: "pt",
 		slugMap: incaTrailAvailabilitySlugMap,

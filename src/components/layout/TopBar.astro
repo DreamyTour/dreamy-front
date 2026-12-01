@@ -7,15 +7,21 @@ interface Props {
   lang: Lang;
 }
 
-const { data } = Astro.props;
+const { data, lang } = Astro.props;
 
 // Si no existe o no está visible, no renderiza nada
 if (!data || !data.isVisible) return;
 
-const availabilityYears = "2026-2027";
-const announcementText = data.text.replace("2026", availabilityYears);
-const announcementLink =
-  "mailto:info@dreamy.tours?subject=Informaci%C3%B3n%20sobre%20el%20Camino%20Inca%204%20D%C3%ADas%202026-2027";
+const updateAvailabilityYear = (text: string) =>
+  text.replace(/\b2026(?:\s*[-–/]\s*2027)?\b/g, "2027");
+const announcementText = updateAvailabilityYear(data.text);
+const announcementLabel = updateAvailabilityYear(data.link?.label ?? "");
+const emailSubject = {
+  es: "Información sobre el Camino Inca 4 Días 2027",
+  en: "Information about the Inca Trail 4 Days 2027",
+  pt: "Informações sobre a Trilha Inca 4 Dias 2027",
+}[lang];
+const announcementLink = `mailto:info@dreamy.tours?subject=${encodeURIComponent(emailSubject)}`;
 ---
 
 <aside
@@ -37,7 +43,7 @@ const announcementLink =
           href={announcementLink}
           class="inline-flex min-h-8 items-center rounded-full bg-red-700 px-3.5 py-1 text-xs font-bold tracking-[0.01em] text-white shadow-[0_3px_10px_rgba(69,10,10,0.3)] transition-all duration-200 hover:-translate-y-px hover:bg-red-800 hover:shadow-[0_5px_14px_rgba(69,10,10,0.38)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0"
         >
-          {data.link.label}
+          {announcementLabel}
         </a>
       )
     }
