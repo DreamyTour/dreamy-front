@@ -102,7 +102,7 @@ export interface Tour {
 	content: StrapiBlock[];
 	whyChooseTour?: string | null;
 	slug: string;
-	cardBadge?: "promocion" | "best_seller" | null;
+	cardBadge?: "promocion" | "best_seller" | "nuevo" | null;
 	orden?: number | null;
 	priceTour?: number;
 	imagenDestacada: Imagen | Imagen[];

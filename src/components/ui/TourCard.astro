@@ -44,7 +44,12 @@ const cardBadge =
           label: t("tour.cardBadge.promotion"),
           variant: "promotion",
         }
-      : null;
+      : tour.cardBadge === "nuevo"
+        ? {
+            label: t("tour.cardBadge.new"),
+            variant: "new",
+          }
+        : null;
 ---
 
 <article
@@ -74,6 +79,10 @@ const cardBadge =
             {cardBadge.variant === "best-seller" ? (
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m12 2.75 2.62 5.3 5.85.85-4.24 4.13 1 5.83L12 16.11l-5.23 2.75 1-5.83L3.53 8.9l5.85-.85L12 2.75Z" />
+              </svg>
+            ) : cardBadge.variant === "new" ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7L12 2Z" />
               </svg>
             ) : (
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -273,7 +282,8 @@ const cardBadge =
     box-shadow: 0 1px 0 rgb(255 255 255 / 18%) inset;
   }
 
-  .tour-card-badge--promotion {
+  .tour-card-badge--promotion,
+  .tour-card-badge--new {
     background: var(--secondary);
     color: var(--secondary-foreground);
     box-shadow: 0 1px 0 rgb(255 255 255 / 18%) inset;

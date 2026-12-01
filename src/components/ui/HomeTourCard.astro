@@ -47,7 +47,9 @@ const cardBadge = promotion
   ? t("tour.cardBadge.promotion")
   : tour.cardBadge === "best_seller"
     ? t("tour.cardBadge.bestSeller")
-    : null;
+    : tour.cardBadge === "nuevo"
+      ? t("tour.cardBadge.new")
+      : null;
 ---
 
 <article
