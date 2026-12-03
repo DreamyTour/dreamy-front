@@ -16,6 +16,7 @@ import {
 	shiftDateKey,
 	type TicketsByDate,
 } from "@/lib/incaTrailAvailability";
+import { getDateKeyInTimeZone } from "@/lib/prebooking";
 
 type LoadState = "idle" | "loading" | "error";
 
@@ -28,6 +29,7 @@ interface CalendarSelection {
 interface IncaTrailAvailabilityCalendarProps {
 	lang: Lang;
 	year?: number;
+	lastYear?: number;
 	initialMonth?: number;
 	initialRoad?: string;
 	allowedRoads?: readonly string[];
@@ -237,7 +239,8 @@ async function fetchTickets({
 
 export default function IncaTrailAvailabilityCalendar({
 	lang,
-	year = new Date().getFullYear(),
+	year: initialYear,
+	lastYear,
 	initialMonth,
 	initialRoad = "1",
 	allowedRoads,
@@ -251,9 +254,13 @@ export default function IncaTrailAvailabilityCalendar({
 	compact = false,
 	showSelectedSummary = true,
 }: IncaTrailAvailabilityCalendarProps) {
-	const now = useMemo(() => new Date(), []);
-	const minMonth = year === now.getFullYear() ? now.getMonth() + 1 : 1;
-	const startingMonth = initialMonth ?? minMonth;
+	const today = useMemo(() => getDateKeyInTimeZone(), []);
+	const [todayYear, todayMonth] = today.split("-").map(Number);
+	const startingYear = initialYear ?? todayYear;
+	const startingMonth =
+		initialMonth ?? (startingYear === todayYear ? todayMonth : 1);
+	const minimum = Math.max(startingYear * 12, todayYear * 12 + todayMonth - 1);
+	const maximum = Math.max(minimum, (lastYear ?? startingYear) * 12 + 11);
 	const roadOptions = useMemo(() => {
 		const options =
 			allowedRoads && allowedRoads.length > 0
@@ -264,8 +271,16 @@ export default function IncaTrailAvailabilityCalendar({
 	}, [allowedRoads]);
 	const isRoadLocked = roadOptions.length === 1;
 	const [road, setRoad] = useState<string>(initialRoad);
-	const [currentMonth, setCurrentMonth] = useState<number>(startingMonth);
+	const [period, setPeriod] = useState(
+		Math.max(minimum, startingYear * 12 + startingMonth - 1),
+	);
+	const year = Math.floor(period / 12);
+	const currentMonth = (period % 12) + 1;
 	const [tickets, setTickets] = useState<TicketsByDate>(initialTickets);
+	const [loadedKey, setLoadedKey] = useState(
+		getCacheKey(startingYear, startingMonth, initialRoad),
+	);
+	const viewKey = getCacheKey(year, currentMonth, road);
 	const [loadState, setLoadState] = useState<LoadState>("idle");
 	const monthNames = monthNamesByLang[lang] ?? monthNamesByLang.es;
 	const copy = copyByLang[lang] ?? copyByLang.es;
@@ -304,10 +319,10 @@ export default function IncaTrailAvailabilityCalendar({
 		if (Object.keys(initialTickets).length === 0) return;
 
 		ticketsCache.set(
-			getCacheKey(year, startingMonth, initialRoad),
+			getCacheKey(startingYear, startingMonth, initialRoad),
 			initialTickets,
 		);
-	}, [year, startingMonth, initialRoad, initialTickets]);
+	}, [startingYear, startingMonth, initialRoad, initialTickets]);
 
 	useEffect(() => {
 		onViewChange?.({ road, month: currentMonth });
@@ -315,19 +330,22 @@ export default function IncaTrailAvailabilityCalendar({
 
 	useEffect(() => {
 		const isInitialPayload =
-			road === initialRoad && currentMonth === startingMonth;
+			road === initialRoad &&
+			year === startingYear &&
+			currentMonth === startingMonth;
 
 		if (isInitialPayload && Object.keys(initialTickets).length > 0) {
 			setTickets(initialTickets);
+			setLoadedKey(viewKey);
 			setLoadState("idle");
 			return;
 		}
 
-		const cacheKey = getCacheKey(year, currentMonth, road);
-		const cachedTickets = ticketsCache.get(cacheKey);
+		const cachedTickets = ticketsCache.get(viewKey);
 
 		if (cachedTickets) {
 			setTickets(cachedTickets);
+			setLoadedKey(viewKey);
 			setLoadState("idle");
 			return;
 		}
@@ -344,8 +362,10 @@ export default function IncaTrailAvailabilityCalendar({
 					road,
 					signal: controller.signal,
 				});
-				ticketsCache.set(cacheKey, nextTickets);
+				if (controller.signal.aborted) return;
+				ticketsCache.set(viewKey, nextTickets);
 				setTickets(nextTickets);
+				setLoadedKey(viewKey);
 				setLoadState("idle");
 			} catch (error) {
 				if (controller.signal.aborted) return;
@@ -357,21 +377,30 @@ export default function IncaTrailAvailabilityCalendar({
 		loadAvailability();
 
 		return () => controller.abort();
-	}, [road, currentMonth, year, initialRoad, startingMonth, initialTickets]);
+	}, [
+		road,
+		currentMonth,
+		year,
+		viewKey,
+		initialRoad,
+		startingYear,
+		startingMonth,
+		initialTickets,
+	]);
 
 	useEffect(() => {
-		const nextMonth = currentMonth + 1;
+		if (period >= maximum) return;
+		const nextYear = Math.floor((period + 1) / 12);
+		const nextMonth = ((period + 1) % 12) + 1;
 
-		if (nextMonth > 12) return;
-
-		const cacheKey = getCacheKey(year, nextMonth, road);
+		const cacheKey = getCacheKey(nextYear, nextMonth, road);
 
 		if (ticketsCache.has(cacheKey)) return;
 
 		const controller = new AbortController();
 
 		fetchTickets({
-			year,
+			year: nextYear,
 			month: nextMonth,
 			road,
 			signal: controller.signal,
@@ -380,7 +409,7 @@ export default function IncaTrailAvailabilityCalendar({
 			.catch(() => {});
 
 		return () => controller.abort();
-	}, [road, currentMonth, year]);
+	}, [road, period, maximum]);
 
 	const firstDay = new Date(year, currentMonth - 1, 1);
 	const daysInMonth = new Date(year, currentMonth, 0).getDate();
@@ -389,7 +418,7 @@ export default function IncaTrailAvailabilityCalendar({
 	const calendarDays = Array.from({ length: daysInMonth }, (_, index) => {
 		const day = index + 1;
 		const dateKey = formatDateKey(year, currentMonth, day);
-		const availability = tickets[dateKey] ?? 0;
+		const availability = (loadedKey === viewKey ? tickets[dateKey] : 0) ?? 0;
 		const tone = getTone(availability);
 
 		return {
@@ -397,7 +426,7 @@ export default function IncaTrailAvailabilityCalendar({
 			dateKey,
 			availability,
 			tone,
-			isSelectable: availability > 0,
+			isSelectable: dateKey >= today && availability > 0,
 		};
 	});
 
@@ -436,7 +465,8 @@ export default function IncaTrailAvailabilityCalendar({
 					>
 						{monthNames.map((monthName, index) => {
 							const month = index + 1;
-							const isInactive = year < now.getFullYear() || month < minMonth;
+							const monthPeriod = year * 12 + index;
+							const isInactive = monthPeriod < minimum;
 							const isActive = currentMonth === month;
 							return (
 								<button
@@ -446,7 +476,7 @@ export default function IncaTrailAvailabilityCalendar({
 									disabled={isInactive}
 									aria-pressed={isActive}
 									aria-label={`${monthName} ${year}${isInactive ? `: ${copy.inactiveMonth}` : ""}`}
-									onClick={() => setCurrentMonth(month)}
+									onClick={() => setPeriod(monthPeriod)}
 									className={`min-h-11 min-w-0 rounded-lg px-1.5 py-2 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${isInactive ? "cursor-not-allowed text-muted-foreground/40" : isActive ? "bg-secondary font-semibold text-secondary-foreground shadow-sm" : "bg-white text-foreground hover:bg-secondary/10 hover:text-secondary"}`}
 								>
 									{monthName}
@@ -460,10 +490,8 @@ export default function IncaTrailAvailabilityCalendar({
 			<div className="flex items-center justify-between border-b border-border/60 bg-white px-4 py-4">
 				<button
 					type="button"
-					onClick={() =>
-						setCurrentMonth((month) => Math.max(minMonth, month - 1))
-					}
-					disabled={currentMonth <= minMonth}
+					onClick={() => setPeriod((value) => Math.max(minimum, value - 1))}
+					disabled={period <= minimum}
 					aria-label={copy.previous}
 					className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-white text-primary transition hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-35"
 				>
@@ -472,14 +500,15 @@ export default function IncaTrailAvailabilityCalendar({
 
 				<div className="text-center">
 					<p className="text-lg font-extrabold text-foreground">
-						{monthNames[currentMonth - 1]} {year}
+						{monthNames[currentMonth - 1]}
+						{year > todayYear ? ` ${year}` : ""}
 					</p>
 				</div>
 
 				<button
 					type="button"
-					onClick={() => setCurrentMonth((month) => Math.min(12, month + 1))}
-					disabled={currentMonth === 12}
+					onClick={() => setPeriod((value) => Math.min(maximum, value + 1))}
+					disabled={period >= maximum}
 					aria-label={copy.next}
 					className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-white text-primary transition hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-35"
 				>

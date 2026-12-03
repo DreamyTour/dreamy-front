@@ -270,16 +270,16 @@ export default function IncaTrailAvailabilityBooking({
 						{copy.calendarHint}
 					</p>
 					<IncaTrailAvailabilityCalendar
-						key={road}
 						lang={lang}
 						year={year}
+						lastYear={Math.max(year, 2027)}
 						initialMonth={initialMonth}
-						initialRoad={road}
+						initialRoad={initialRoad}
 						allowedRoads={allowedRoads}
 						roadLabels={roadLabels}
 						selectionDurationDays={selectionDurationDays}
 						permitStartOffsetDays={permitStartOffsetDays}
-						initialTickets={road === initialRoad ? initialTickets : undefined}
+						initialTickets={initialTickets}
 						selectedDate={date}
 						showSelectedSummary={true}
 						onViewChange={handleViewChange}

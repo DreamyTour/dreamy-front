@@ -9,6 +9,7 @@ import type { Lang } from "@/lib/i18n";
 import type { SEOProps } from "@/components/layout/SEO.astro";
 import type { Tour, Category as TourCategory } from "@/types/tours";
 import { serializeJsonForHtml } from "@/lib/html";
+import { getDateKeyInTimeZone } from "@/lib/prebooking";
 import { incaTrailAvailabilitySlugMap } from "@/data/incaTrailAvailabilityPage";
 import {
   getIncaTrailBookingConfig,
@@ -259,10 +260,7 @@ const designCopy = {
     ],
   },
 }[lang];
-const now = new Date();
-const calendarYear = 2027;
-const initialMonth =
-  calendarYear === now.getFullYear() ? now.getMonth() + 1 : 1;
+const [calendarYear, initialMonth] = getDateKeyInTimeZone().split("-").map(Number);
 
 const calendarRoadLabelsByLang = {
   es: {
