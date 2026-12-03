@@ -39,7 +39,7 @@ interface IncaTrailAvailabilityCalendarProps {
 	initialTickets?: TicketsByDate;
 	selectedDate?: string;
 	onDateSelect?: (selection: CalendarSelection) => void;
-	onViewChange?: (view: { road: string; month: number }) => void;
+	onViewChange?: (view: { road: string; year: number; month: number }) => void;
 	compact?: boolean;
 	showSelectedSummary?: boolean;
 }
@@ -118,6 +118,7 @@ const copyByLang = {
 		spots: "cupos",
 		route: "Ruta",
 		month: "Mes",
+		year: "Año",
 		previous: "Mes anterior",
 		next: "Mes siguiente",
 		loading: "Cargando...",
@@ -137,6 +138,7 @@ const copyByLang = {
 		spots: "spaces",
 		route: "Route",
 		month: "Month",
+		year: "Year",
 		previous: "Previous month",
 		next: "Next month",
 		loading: "Loading...",
@@ -156,6 +158,7 @@ const copyByLang = {
 		spots: "vagas",
 		route: "Rota",
 		month: "Mês",
+		year: "Ano",
 		previous: "Mês anterior",
 		next: "Próximo mês",
 		loading: "Carregando...",
@@ -261,6 +264,8 @@ export default function IncaTrailAvailabilityCalendar({
 		initialMonth ?? (startingYear === todayYear ? todayMonth : 1);
 	const minimum = Math.max(startingYear * 12, todayYear * 12 + todayMonth - 1);
 	const maximum = Math.max(minimum, (lastYear ?? startingYear) * 12 + 11);
+	const firstAvailableYear = Math.floor(minimum / 12);
+	const lastAvailableYear = Math.floor(maximum / 12);
 	const roadOptions = useMemo(() => {
 		const options =
 			allowedRoads && allowedRoads.length > 0
@@ -325,8 +330,8 @@ export default function IncaTrailAvailabilityCalendar({
 	}, [startingYear, startingMonth, initialRoad, initialTickets]);
 
 	useEffect(() => {
-		onViewChange?.({ road, month: currentMonth });
-	}, [road, currentMonth, onViewChange]);
+		onViewChange?.({ road, year, month: currentMonth });
+	}, [road, year, currentMonth, onViewChange]);
 
 	useEffect(() => {
 		const isInitialPayload =
@@ -448,6 +453,30 @@ export default function IncaTrailAvailabilityCalendar({
 							{roadOptions.map((roadOption) => (
 								<option key={roadOption} value={roadOption}>
 									{roadLabels[roadOption] ?? `${copy.route} ${roadOption}`}
+								</option>
+							))}
+						</select>
+					</label>
+				)}
+
+				{firstAvailableYear < lastAvailableYear && (
+					<label className="block max-w-36">
+						<span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+							{copy.year}
+						</span>
+						<select
+							value={year}
+							onChange={(event) =>
+								setPeriod(Math.max(minimum, Number(event.target.value) * 12))
+							}
+							className="h-11 w-full cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-primary"
+						>
+							{Array.from(
+								{ length: lastAvailableYear - firstAvailableYear + 1 },
+								(_, index) => firstAvailableYear + index,
+							).map((availableYear) => (
+								<option key={availableYear} value={availableYear}>
+									{availableYear}
 								</option>
 							))}
 						</select>
