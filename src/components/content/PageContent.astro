@@ -1,6 +1,8 @@
 ---
 import StrapiRichTextTable from "@/components/content/StrapiRichTextTable";
 import PageLayout from "@/layouts/PageLayout.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import { useTranslations } from "@/i18n/ui";
 import HomeTourCard from "@/components/ui/HomeTourCard.astro";
 import LiteYouTube from "@/components/content/LiteYouTube.astro";
 import StrapiRichTextInline from "@/components/content/StrapiRichTextInline";
@@ -15,6 +17,7 @@ import TourCategoryInfo from "@/components/sections/TourCategoryInfo.astro";
 import HomePost from "@/components/sections/HomePost.astro";
 import ReviewsWall from "@/components/sections/ReviewsWall.astro";
 import {
+  getCategoryCatalogLayout,
   getUsefulInfoItems,
   getValidTourRecommendations,
 } from "@/lib/categoryTourSections";
@@ -29,6 +32,24 @@ interface Props {
 }
 
 const { page, toursByCategory, pageSlugMap, lang, seoProps } = Astro.props;
+const t = useTranslations(lang);
+const peruPackageSlugs: Record<Lang, string> = {
+  es: "paquetes-peru",
+  en: "peru-packages",
+  pt: "pacotes-peru",
+};
+const explicitCatalogTitle =
+  page.slug === "bolivia"
+    ? t("destination.catalog.bolivia")
+    : page.slug === peruPackageSlugs[lang]
+      ? t("destination.catalog.peru")
+      : undefined;
+const { variant: catalogVariant, preservePilotReviewLayout } =
+  getCategoryCatalogLayout(page.documentId, toursByCategory.length);
+const destinationLayout = Boolean(catalogVariant);
+const catalogTitle = destinationLayout
+  ? explicitCatalogTitle || t("destination.catalog.featured")
+  : undefined;
 
 const pageVideoId = page?.video?.videoUrl
   ? getYouTubeVideoId(page.video.videoUrl)
@@ -106,23 +127,34 @@ const faqColumns = [
   />
   <div class="page-content-shell relative isolate overflow-hidden">
     <div
-      class="content-shell max-w-8xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10"
+      class:list={[
+        "content-shell max-w-8xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10",
+        { "grid grid-cols-1 gap-y-12 md:gap-y-16": destinationLayout },
+      ]}
     >
       <section class="content-hero page-hero-agency text-foreground">
-        <div class="relative py-8 md:py-10 lg:py-12">
+        <div class:list={["relative", !destinationLayout && "py-8 md:py-10 lg:py-12"]}>
           <div
             class="grid gap-8 lg:grid-cols-[minmax(0,0.64fr)_minmax(520px,1fr)] lg:items-start lg:gap-12"
           >
             <div class="max-w-2xl self-start">
               <h1
-                class="content-hero-title max-w-xl text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-5xl lg:text-[3.2rem]"
+                class:list={[
+                  "content-hero-title max-w-xl font-semibold tracking-[-0.04em] text-foreground",
+                  destinationLayout
+                    ? "text-4xl leading-tight md:text-[2.5rem] lg:text-5xl"
+                    : "text-4xl leading-[1.02] sm:text-5xl lg:text-[3.2rem]",
+                ]}
               >
                 {page.titulo}
               </h1>
 
               {
                 pageContent && (
-                  <p class="page-hero-summary mt-7 text-[0.96rem] leading-7 text-muted-foreground">
+                  <p class:list={[
+                    "page-hero-summary text-muted-foreground",
+                    destinationLayout ? "mt-4 text-base leading-[1.6]" : "mt-7 text-[0.96rem] leading-7",
+                  ]}>
                     {pageContent}
                   </p>
                 )
@@ -162,10 +194,26 @@ const faqColumns = [
 
       {
         toursByCategory.length > 0 && (
-          <section id="category-tours" class="w-full py-10 md:py-12">
-            <div class="grid grid-cols-1 gap-x-2 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+          <section
+            id="category-tours"
+            aria-labelledby={destinationLayout ? "destination-catalog-title" : undefined}
+            class:list={["w-full", !destinationLayout && "py-10 md:py-12"]}
+          >
+            {destinationLayout && (
+              <SectionHeading id="destination-catalog-title" title={catalogTitle} />
+            )}
+            <div
+              data-tour-catalog={catalogVariant}
+              class:list={[
+                "grid grid-cols-1",
+                catalogVariant
+                  ? "gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+                  : "gap-x-2 gap-y-8 md:grid-cols-3 lg:grid-cols-4",
+                catalogVariant === "compact" && "xl:grid-cols-4",
+              ]}
+            >
               {toursByCategory.map((tour) => (
-                <HomeTourCard tour={tour} lang={lang} />
+                <HomeTourCard tour={tour} lang={lang} catalog={catalogVariant} />
               ))}
             </div>
           </section>
@@ -173,14 +221,23 @@ const faqColumns = [
       }
 
       <TourCategoryChooser
+        comparisonLayout={Boolean(catalogVariant)}
+        destinationLayout={destinationLayout}
         selector={page.selectorTours}
         locale={page.locale}
         lang={lang}
       />
 
-      <TourCategoryInfo info={page.informacionUtil} lang={lang} />
+      <TourCategoryInfo
+        info={page.informacionUtil}
+        lang={lang}
+        destinationLayout={destinationLayout}
+        responsiveTabs={Boolean(catalogVariant)}
+      />
       {hasCategoryCmsContent && blogCategorySlug && (
         <HomePost
+          uniformLayout={Boolean(catalogVariant)}
+          destinationLayout={destinationLayout}
           lang={lang}
           categorySlug={blogCategorySlug}
           heading={blogSectionCopy.heading}
@@ -189,22 +246,35 @@ const faqColumns = [
           ctaHref={rewriteUrl(`/blog/${blogCategorySlug}`, lang)}
         />
       )}
-      {hasCategoryCmsContent && <ReviewsWall lang={lang} />}
+      {hasCategoryCmsContent && (
+        <ReviewsWall
+          lang={lang}
+          destinationLayout={preservePilotReviewLayout && destinationLayout}
+        />
+      )}
 
       {
         page.tituloPreguntas &&
           page.preguntasAcordeon &&
           page.preguntasAcordeon.length > 0 && (
-            <section class="w-full py-16">
+            <section
+              class:list={["w-full", !destinationLayout && "py-16"]}
+              aria-labelledby={destinationLayout ? "destination-faq-title" : undefined}
+            >
               <div class="w-full">
-                <div class="mx-auto mb-10 max-w-3xl text-center">
-                  <h2 class="text-3xl font-semibold tracking-[-0.04em] text-foreground md:text-4xl">
-                    {page.tituloPreguntas}
-                  </h2>
-                  <div class="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-primary/45 to-transparent" />
-                </div>
+                {destinationLayout ? (
+                  <SectionHeading id="destination-faq-title" title={page.tituloPreguntas} align="center" />
+                ) : (
+                  <div class="mx-auto mb-10 max-w-3xl text-center">
+                    <h2 class="text-3xl font-semibold tracking-[-0.04em] text-foreground md:text-4xl">
+                      {page.tituloPreguntas}
+                    </h2>
+                    <div class="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-primary/45 to-transparent" />
+                  </div>
+                )}
                 <div
                   data-category-faq
+                  data-faq-pilot={catalogVariant ? "" : undefined}
                   class="grid grid-cols-1 items-start gap-4 md:grid-cols-2"
                 >
                   {faqColumns.map((questions) => (
@@ -217,6 +287,7 @@ const faqColumns = [
                             </span>
                             <span class="flex h-10 w-10 items-center justify-center rounded-sm border border-primary/10 bg-primary/[0.06] text-primary transition-transform duration-200 group-open:rotate-180">
                               <svg
+                                aria-hidden={catalogVariant ? "true" : undefined}
                                 xmlns="http://www.w3.org/2000/svg"
                                 class="h-5 w-5"
                                 fill="none"
@@ -337,5 +408,91 @@ const faqColumns = [
   .page-hero-summary {
     max-inline-size: 68ch;
     text-wrap: pretty;
+  }
+</style>
+
+<style>
+  [data-faq-pilot] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  [data-faq-pilot] > div {
+    gap: 0.75rem;
+  }
+
+  [data-faq-pilot] details {
+    border-radius: 0.75rem;
+    border-color: var(--border);
+    background: var(--card);
+    box-shadow: none;
+    transition: none;
+  }
+
+  [data-faq-pilot] details[open] {
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+  }
+
+  [data-faq-pilot] summary {
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.875rem 1rem;
+    transition: none;
+  }
+
+  [data-faq-pilot] summary:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -3px;
+    border-radius: 0.75rem;
+  }
+
+  [data-faq-pilot] summary > span:first-child {
+    font-size: 1rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  [data-faq-pilot] summary > span:last-child {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    transition: none;
+  }
+
+  [data-faq-pilot] details[open] summary > span:last-child {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  [data-faq-pilot] details > div {
+    padding: 1rem 1rem 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  [data-faq-pilot] details > div > div {
+    max-width: 68ch;
+  }
+
+  @media (min-width: 1024px) {
+    [data-faq-pilot] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    [data-faq-pilot] > div {
+      gap: 1rem;
+    }
+
+    [data-faq-pilot] summary,
+    [data-faq-pilot] details > div {
+      padding-inline: 1.25rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-faq-pilot] summary:focus-visible {
+      outline-color: Highlight;
+    }
   }
 </style>

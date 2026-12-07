@@ -1,6 +1,22 @@
 import type { Lang } from "./i18n";
 import type { CategoryTourRelation, TourSelector, UsefulInfo } from "../types/page";
 
+export type CategoryCatalogVariant = "standard" | "compact";
+
+const categoryCatalogPresets: Readonly<Partial<Record<string, CategoryCatalogVariant>>> = {
+	"p8095bwn6qw9hmvi3a51fzds": "standard", // Bolivia
+	"lczd5k1pzlnk7enh0x7hy0p9": "compact", // Peru packages
+};
+
+/** Keep approved per-page presets; other published tour catalogs use Standard. */
+export function getCategoryCatalogLayout(documentId: string, publishedTourCount: number) {
+	const preset = categoryCatalogPresets[documentId];
+	return {
+		variant: preset ?? (publishedTourCount > 0 ? "standard" : undefined),
+		preservePilotReviewLayout: preset !== undefined,
+	};
+}
+
 function hasBlockText(value: unknown): boolean {
 	if (!value || typeof value !== "object") return false;
 	if (Array.isArray(value)) return value.some(hasBlockText);

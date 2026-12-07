@@ -34,10 +34,10 @@ const languageFlags: Record<Lang, string> = {
 >
   <div class="mobile-nav-surface flow-root" data-mobile-nav-surface>
     <nav
-      class="relative z-50 mx-3 mt-3 rounded-2xl border border-white/70 bg-white px-3 py-2.5 shadow-[0_18px_45px_-30px_rgba(4,31,20,0.55)]"
+      class="relative z-50 mx-3 mt-3 rounded-2xl border border-white/70 bg-white px-3 py-2.5 shadow-[0_18px_45px_-30px_rgba(4,31,20,0.55)] max-[360px]:mx-1.5"
       aria-label="Controles móviles"
     >
-      <ul class="flex list-none items-center gap-2.5 p-0">
+      <ul class="mobile-header-controls flex list-none items-center gap-2.5 p-0 max-[360px]:gap-0">
         <li class="min-w-0 shrink-0">
           <a href={logoUrl} class="block" aria-label="Dreamy Tours - inicio">
             <img
@@ -55,7 +55,7 @@ const languageFlags: Record<Lang, string> = {
           <details class="group relative" data-language-switcher>
             <summary
               aria-label="Cambiar idioma"
-              class="inline-flex h-10 min-w-[116px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-2.5 text-[13px] font-semibold text-slate-800 shadow-[0_8px_22px_-18px_rgba(15,23,42,0.75)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-primary/25 hover:bg-white hover:shadow-[0_10px_26px_-18px_rgba(15,23,42,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
+              class="inline-flex h-11 min-w-[116px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-2.5 text-[13px] font-semibold text-slate-800 shadow-[0_8px_22px_-18px_rgba(15,23,42,0.75)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-primary/25 hover:bg-white hover:shadow-[0_10px_26px_-18px_rgba(15,23,42,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
             >
               <span class="inline-flex items-center gap-2">
                 <span
@@ -139,7 +139,7 @@ const languageFlags: Record<Lang, string> = {
           <button
             type="button"
             data-menu-toggle
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-[#08281b] text-white shadow-[0_12px_25px_-14px_rgba(3,24,15,0.9)] transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#0d3a27] hover:shadow-[0_14px_30px_-14px_rgba(3,24,15,0.95)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+            class="mobile-header-menu-toggle inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#08281b] text-white shadow-[0_12px_25px_-14px_rgba(3,24,15,0.9)] transition-[transform,background-color,box-shadow] duration-200 hover:bg-[#0d3a27] hover:shadow-[0_14px_30px_-14px_rgba(3,24,15,0.95)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
             aria-label="Abrir menú"
             aria-expanded="false"
             aria-controls="mobile-menu"
@@ -318,6 +318,12 @@ const languageFlags: Record<Lang, string> = {
 </section>
 
 <style>
+  @media (max-width: 360px) {
+    .mobile-header-controls {
+      gap: 0;
+    }
+  }
+
   @media (max-width: 1279px) {
     [data-scroll-mode="visible"] > .mobile-nav-surface,
     [data-scroll-mode="hidden"] > .mobile-nav-surface {

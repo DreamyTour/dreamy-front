@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { getUsefulInfoItems, getValidTourRecommendations } from "./categoryTourSections";
 import type { TourRecommendation } from "../types/page";
+import { getCategoryCatalogLayout, getUsefulInfoItems, getValidTourRecommendations } from "./categoryTourSections";
 
 const recommendation: TourRecommendation = {
 	titulo: "Lima",
@@ -34,5 +34,29 @@ describe("category tour CMS recommendations", () => {
 		for (const [locale, lang] of [[undefined, "es"], ["en", "es"]] as const) {
 			expect(getValidTourRecommendations({ recomendaciones: [recommendation] }, locale, lang)).toEqual([]);
 		}
+	});
+});
+
+describe("category catalog design variants", () => {
+	test("preserves approved Bolivia and Peru package presets", () => {
+		expect(getCategoryCatalogLayout("p8095bwn6qw9hmvi3a51fzds", 12)).toEqual({
+			variant: "standard",
+			preservePilotReviewLayout: true,
+		});
+		expect(getCategoryCatalogLayout("lczd5k1pzlnk7enh0x7hy0p9", 30)).toEqual({
+			variant: "compact",
+			preservePilotReviewLayout: true,
+		});
+	});
+
+	test("uses Standard only when the page has published catalog tours", () => {
+		expect(getCategoryCatalogLayout("cusco-page", 4)).toEqual({
+			variant: "standard",
+			preservePilotReviewLayout: false,
+		});
+		expect(getCategoryCatalogLayout("empty-page", 0)).toEqual({
+			variant: undefined,
+			preservePilotReviewLayout: false,
+		});
 	});
 });

@@ -35,6 +35,7 @@ export interface SEOProps {
   publishedTime?: string;
   author?: string;
   slugMap?: Record<string, string>; // Para traducciones de slug en hreflang
+  includeHreflang?: boolean;
   schemas?: Record<string, unknown> | Record<string, unknown>[];
   breadcrumbs?: { name: string; url: string }[];
 }
@@ -52,6 +53,7 @@ const {
   publishedTime,
   author,
   slugMap,
+  includeHreflang = true,
   schemas = [],
   breadcrumbs,
 } = Astro.props;
@@ -99,7 +101,10 @@ const fullImageUrl = image
 
 // Get alternate language URLs for hreflang
 const hasSlugMap = Boolean(slugMap && Object.keys(slugMap).length > 0);
-const alternateUrls = getAvailableLanguages(slugMap, lang).map(
+const availableLanguages = includeHreflang
+  ? getAvailableLanguages(slugMap, lang)
+  : [];
+const alternateUrls = availableLanguages.map(
   (alternateLang) => {
     let urlPath = currentPath;
 
@@ -127,7 +132,7 @@ if (slugMap && slugMap["en"]) {
   xDefaultPath = translatePathForSlug(xDefaultPath, slugMap["en"]);
 }
 const xDefaultUrl =
-  !hasSlugMap || slugMap?.[DEFAULT_LANG]
+  includeHreflang && (!hasSlugMap || slugMap?.[DEFAULT_LANG])
     ? `${siteUrl}${localizePath(xDefaultPath, DEFAULT_LANG)}`
     : undefined;
 

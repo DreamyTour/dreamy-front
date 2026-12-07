@@ -63,12 +63,16 @@ export function stripDefaultLangPrefix(path: string): string {
 	return `${stripped}${suffix}`;
 }
 
-export function localizePath(path: string, lang: Lang): string {
+export function localizePath(
+	path: string,
+	lang: Lang,
+	options: { localizeFile?: boolean } = {},
+): string {
 	// These targets are not localized HTML pages.
 	if (/^(?:[a-z][a-z\d+.-]*:|\/\/|#|\?)/i.test(path)) return path;
 	const originalPath = splitUrlPath(normalizePath(path)).path;
 	if (
-		/\/[^/]*\.[^/]+\/?$/.test(originalPath) ||
+		(/\/[^/]*\.[^/]+\/?$/.test(originalPath) && !options.localizeFile) ||
 		/^\/(?:api|_astro|_server-islands|cdn-cgi)(?:\/|$)/.test(originalPath)
 	)
 		return path;
@@ -77,6 +81,7 @@ export function localizePath(path: string, lang: Lang): string {
 	const { path: pathname, suffix } = splitUrlPath(normalized);
 	const localizedPath =
 		lang === DEFAULT_LANG ? pathname : `/${lang}${pathname}`;
+	if (options.localizeFile) return `${localizedPath}${suffix}`;
 	// Cloudflare serves prerendered directory pages with a trailing slash.
 	return `${localizedPath.replace(/\/+$/, "")}/${suffix}`;
 }

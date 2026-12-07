@@ -29,5 +29,11 @@
 		"/pt/blog/6/",
 		"/pt/blog/7/",
 		"/pt/blog/8/"
+	],
+	"noindexTools": [
+		"/machu-picchu-availability/",
+		"/es/disponibilidad-machu-picchu/",
+		"/es/pre-reserva-machu-picchu/",
+		"/pt/disponibilidade-machu-picchu/"
 	]
 }

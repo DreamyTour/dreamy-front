@@ -1,0 +1,39 @@
+---
+import SectionDivider from "@/components/ui/SectionDivider.astro";
+
+interface Props {
+  id: string;
+  title: string | null | undefined;
+  description?: string | null;
+  align?: "start" | "center";
+  as?: "h2" | "h3" | "h4";
+}
+
+const {
+  id,
+  title,
+  description,
+  align = "start",
+  as: Heading = "h2",
+} = Astro.props;
+---
+
+<header
+  class:list={[
+    "mb-6 grid max-w-3xl gap-3 md:mb-8 md:gap-4",
+    align === "center" && "mx-auto text-center",
+  ]}
+>
+  <Heading
+    id={id}
+    class="text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-[2rem] lg:text-4xl"
+  >
+    {title}
+  </Heading>
+  <SectionDivider align={align} flush />
+  {
+    description && (
+      <p class="text-base leading-[1.6] text-muted-foreground">{description}</p>
+    )
+  }
+</header>

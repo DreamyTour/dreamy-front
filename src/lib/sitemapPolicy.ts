@@ -3,6 +3,7 @@ import exclusions from "../data/sitemapExclusions.json";
 const excludedPaths = new Set([
 	...exclusions.checkout,
 	...exclusions.blogPagination,
+	...exclusions.noindexTools,
 ]);
 
 export function isExcludedFromSitemap(pathname: string) {

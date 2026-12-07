@@ -1,14 +1,16 @@
 ---
 import SectionDivider from "@/components/ui/SectionDivider.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
 import type { Lang } from "@/lib/i18n";
 import TripAdvisorLogo from "@/assets/certification/certificado-tripadvisor.svg?url";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Props {
+  destinationLayout?: boolean;
   lang: Lang;
 }
 
-const { lang } = Astro.props;
+const { lang, destinationLayout = false } = Astro.props;
 
 type ReviewSource = "tripadvisor" | "google" | "trustpilot";
 type Review = {
@@ -212,23 +214,27 @@ const getSourceReviews = (source: ReviewSource) =>
 ---
 
 <section
-  class="reviews-wall bg-white py-6 sm:py-16"
+  class:list={["reviews-wall bg-white", destinationLayout ? "reviews-wall--destination" : "py-6 sm:py-16"]}
   aria-labelledby="reviews-wall-title"
 >
-  <div class="mx-auto max-w-8xl px-4 sm:px-6">
-    <header class="mb-8 max-w-3xl">
-      <h2
-        id="reviews-wall-title"
-        class="relative mb-2 inline-block text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl"
-      >
-        <span class="relative z-10">{reviewLabels.title}</span>
-      </h2>
-      <SectionDivider />
+  <div class:list={[!destinationLayout && "mx-auto max-w-8xl px-4 sm:px-6"]}>
+    {destinationLayout ? (
+      <SectionHeading id="reviews-wall-title" title={reviewLabels.title} description={reviewLabels.description} align="center" />
+    ) : (
+      <header class="mb-8 max-w-3xl">
+        <h2
+          id="reviews-wall-title"
+          class="relative mb-2 inline-block text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl"
+        >
+          <span class="relative z-10">{reviewLabels.title}</span>
+        </h2>
+        <SectionDivider />
 
-      <p class="text-base leading-relaxed text-gray-600">
-        {reviewLabels.description}
-      </p>
-    </header>
+        <p class="text-base leading-relaxed text-gray-600">
+          {reviewLabels.description}
+        </p>
+      </header>
+    )}
     <review-tabs
       class="block space-y-3 sm:space-y-6"
       data-active-source="tripadvisor"
@@ -1449,6 +1455,14 @@ const getSourceReviews = (source: ReviewSource) =>
   .review-link:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  .reviews-wall--destination .review-carousel-button:not([hidden]) {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+  .reviews-wall--destination .review-carousel-button:active:not(:disabled) {
+    background-color: var(--brand);
+    color: var(--brand-foreground);
   }
   .reviews-wall :is(a, button):focus-visible {
     outline: 2px solid var(--primary);

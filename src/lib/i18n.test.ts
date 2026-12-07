@@ -43,6 +43,21 @@ describe("i18n path normalization", () => {
 		expect(rewriteUrl(undefined, "es")).toBe("#");
 	});
 
+	test("localizes an explicitly requested generated JSON route", () => {
+		expect(
+			localizePath("/tour-search.json", "en", { localizeFile: true }),
+		).toBe("/tour-search.json");
+		expect(
+			localizePath("/tour-search.json", "es", { localizeFile: true }),
+		).toBe("/es/tour-search.json");
+		expect(
+			localizePath("/tour-search.json", "pt", { localizeFile: true }),
+		).toBe("/pt/tour-search.json");
+		expect(
+			localizePath("/es/tour-search.json", "pt", { localizeFile: true }),
+		).toBe("/pt/tour-search.json");
+	});
+
 	test("collapses repeated blog slug segments", () => {
 		expect(
 			collapseRepeatedBlogPath(

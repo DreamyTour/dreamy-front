@@ -1,5 +1,7 @@
 ---
+import Button from "@/components/ui/button.astro";
 import SectionDivider from "@/components/ui/SectionDivider.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
 import MobileCardCarousel from "@/components/ui/MobileCardCarousel.astro";
 import { rewriteUrl } from "@/lib/utils";
 import type { Lang } from "@/lib/i18n";
@@ -8,6 +10,7 @@ import { getValidTourRecommendations } from "@/lib/categoryTourSections";
 import {
   ArrowRight,
   BookOpen,
+  ChevronDown,
   Clock3,
   Compass,
   Heart,
@@ -21,11 +24,20 @@ import {
 } from "lucide-react";
 
 interface Props {
+  comparisonLayout?: boolean;
+  destinationLayout?: boolean;
   selector?: TourSelector | null;
   locale?: string;
   lang: Lang;
 }
-const { selector, locale, lang } = Astro.props;
+const {
+  selector,
+  locale,
+  lang,
+  comparisonLayout = false,
+  destinationLayout = false,
+} = Astro.props;
+const Recommendation = comparisonLayout ? "details" : "article";
 const navigationLabels = {
   es: { previous: "Recomendación anterior", next: "Siguiente recomendación" },
   en: { previous: "Previous recommendation", next: "Next recommendation" },
@@ -83,22 +95,28 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
 {
   choices.length > 0 && (
     <section
-      class="w-full bg-background py-12 md:py-14"
+      class:list={["w-full bg-background", !destinationLayout && "py-12 md:py-14"]}
       aria-labelledby="tour-category-chooser-title"
     >
-      <header class="mb-8 max-w-3xl">
-        <h2
-          id="tour-category-chooser-title"
-          class="mb-4 text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl"
-        >
-          {selector?.titulo}
-        </h2>
-        <SectionDivider />
-        <p class="mt-6 leading-7 text-muted-foreground">
-          {selector?.descripcion}
-        </p>
-      </header>
+      {destinationLayout ? (
+        <SectionHeading id="tour-category-chooser-title" title={selector?.titulo} description={selector?.descripcion} />
+      ) : (
+        <header class="mb-8 max-w-3xl">
+          <h2
+            id="tour-category-chooser-title"
+            class="mb-4 text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl"
+          >
+            {selector?.titulo}
+          </h2>
+          <SectionDivider />
+          <p class="mt-6 leading-7 text-muted-foreground">
+            {selector?.descripcion}
+          </p>
+        </header>
+      )}
       <MobileCardCarousel
+        staticLayout={comparisonLayout}
+        destinationControls={destinationLayout}
         id="tour-category-choices"
         labelledby="tour-category-chooser-title"
         count={choices.length}
@@ -107,9 +125,12 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
       >
         <ul
           id="tour-category-choices"
-          data-mobile-carousel-track
+          data-mobile-carousel-track={comparisonLayout ? undefined : ""}
           role="list"
-          class="grid grid-cols-1 gap-5 md:auto-rows-fr md:grid-cols-2 xl:grid-cols-4"
+          class:list={[
+            "grid grid-cols-1 md:grid-cols-2",
+            comparisonLayout ? "gap-4 md:gap-6" : "gap-5 md:auto-rows-fr xl:grid-cols-4",
+          ]}
         >
           {choices.map(
             ({
@@ -122,63 +143,211 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
               tour,
             }) => (
               <li class="min-w-0">
-                <article class="tour-recommendation flex h-full flex-col items-start rounded-xl border border-border/80 bg-card p-5 shadow-[0_4px_20px_-16px_rgba(13,43,29,0.2)]">
-                  <div class="mb-3 flex w-full items-center gap-3">
-                    <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/[0.06] text-primary">
-                      <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
-                    </span>
-                    <p class="min-w-0 flex-1 text-[0.65rem] font-semibold uppercase leading-4 tracking-[0.1em] text-primary">
-                      {label}
+                <Recommendation open={comparisonLayout || undefined} class:list={[
+                  "flex h-full flex-col items-start rounded-xl border",
+                  comparisonLayout
+                    ? "comparison-panel border-border bg-muted/40 [overflow-wrap:anywhere] md:p-6"
+                    : "tour-recommendation border-border/80 bg-card p-5 shadow-[0_4px_20px_-16px_rgba(13,43,29,0.2)]",
+                ]}>
+                  {comparisonLayout ? (
+                    <summary class="comparison-summary">
+                      <span class="comparison-label text-sm font-semibold leading-5 text-primary">{label}</span>
+                      <h3 class="text-xl font-semibold leading-tight tracking-tight text-foreground lg:text-[1.375rem]">{title}</h3>
+                      <ChevronDown size={20} aria-hidden="true" className="comparison-indicator" />
+                    </summary>
+                  ) : (
+                    <>
+                      <div class="mb-3 flex w-full items-center gap-3">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/[0.06] text-primary">
+                          <Icon size={20} strokeWidth={1.7} aria-hidden="true" />
+                        </span>
+                        <p class="min-w-0 flex-1 text-[0.65rem] font-semibold uppercase leading-4 tracking-[0.1em] text-primary">{label}</p>
+                      </div>
+                      <h3 class="mb-2 text-lg font-semibold leading-6 tracking-tight text-foreground">{title}</h3>
+                    </>
+                  )}
+                  <div class={comparisonLayout ? "comparison-body px-4 pb-4 sm:px-6 sm:pb-6 md:p-0" : "contents"}>
+                    <p class:list={[
+                      "mb-4 text-muted-foreground",
+                      comparisonLayout ? "text-base leading-relaxed" : "text-sm leading-6",
+                    ]}>
+                      {description}
                     </p>
+                    {(!comparisonLayout || idealFor.length > 0) && (
+                      <div class:list={[
+                        "w-full border-t border-border/60 pt-3",
+                        comparisonLayout ? "mb-4" : "mt-auto min-h-[5.25rem]",
+                      ]}>
+                        <p class:list={["mb-2 font-medium text-foreground", comparisonLayout ? "text-sm" : "text-xs"]}>
+                          {idealForLabel}
+                        </p>
+                        <ul role="list" class="flex flex-wrap gap-1.5">
+                          {idealFor.map(({ label: tag, icon: TagIcon }) => (
+                            <li class:list={[
+                              "rounded-sm px-2 py-0.5 leading-5 text-muted-foreground",
+                              comparisonLayout ? "max-w-full bg-background text-sm" : "inline-flex items-center gap-1.5 bg-muted/60 text-xs",
+                            ]}>
+                              {!comparisonLayout && (
+                                <TagIcon
+                                  size={14}
+                                  strokeWidth={1.7}
+                                  className="shrink-0 text-primary/75"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    )}
+                    {destinationLayout || comparisonLayout ? (
+                      <Button
+                        variant="commercial"
+                        href={rewriteUrl(`/${tour.slug}`, lang)}
+                        label={linkLabel}
+                        ariaLabel={`${linkLabel}: ${tour.titulo}`}
+                        class={comparisonLayout ? "mt-auto" : "mt-3"}
+                      >
+                        <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" className="shrink-0" />
+                      </Button>
+                    ) : (
+                      <a
+                        href={rewriteUrl(`/${tour.slug}`, lang)}
+                        aria-label={`${linkLabel}: ${tour.titulo}`}
+                        class="group/link mt-3 inline-flex min-h-9 items-center gap-2 rounded-md border border-secondary/15 bg-secondary/[0.04] px-3 py-1.5 text-sm font-semibold text-secondary hover:border-secondary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary motion-safe:transition-colors"
+                      >
+                        {linkLabel}
+                        <ArrowRight
+                          size={17}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                          className="shrink-0 motion-safe:transition-transform motion-safe:group-hover/link:translate-x-0.5"
+                        />
+                      </a>
+                    )}
                   </div>
-                  <h3 class="mb-2 text-lg font-semibold leading-6 tracking-tight text-foreground">
-                    {title}
-                  </h3>
-                  <p class="mb-4 text-sm leading-6 text-muted-foreground">
-                    {description}
-                  </p>
-                  <div class="mt-auto min-h-[5.25rem] w-full border-t border-border/60 pt-3">
-                    <p class="mb-2 text-xs font-medium text-foreground">
-                      {idealForLabel}
-                    </p>
-                    <ul role="list" class="flex flex-wrap gap-1.5">
-                      {idealFor.map(({ label: tag, icon: TagIcon }) => (
-                        <li class="inline-flex items-center gap-1.5 rounded-sm bg-muted/60 px-2 py-0.5 text-xs leading-5 text-muted-foreground">
-                          <TagIcon
-                            size={14}
-                            strokeWidth={1.7}
-                            className="shrink-0 text-primary/75"
-                            aria-hidden="true"
-                          />
-                          {tag}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <a
-                    href={rewriteUrl(`/${tour.slug}`, lang)}
-                    aria-label={`${linkLabel}: ${tour.titulo}`}
-                    class="group/link mt-3 inline-flex min-h-9 items-center gap-2 rounded-md border border-secondary/15 bg-secondary/[0.04] px-3 py-1.5 text-sm font-semibold text-secondary hover:border-secondary hover:bg-secondary hover:text-secondary-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary motion-safe:transition-colors"
-                  >
-                    {linkLabel}
-                    <ArrowRight
-                      size={17}
-                      strokeWidth={1.8}
-                      aria-hidden="true"
-                      className="shrink-0 motion-safe:transition-transform motion-safe:group-hover/link:translate-x-0.5"
-                    />
-                  </a>
-                </article>
+                </Recommendation>
               </li>
             ),
           )}
         </ul>
       </MobileCardCarousel>
+      {comparisonLayout && (
+        <script is:inline set:html={`
+          (() => {
+            const panels = [...document.currentScript.parentElement.querySelectorAll(".comparison-panel")];
+            const desktop = matchMedia("(min-width: 768px)");
+            let mobileOpen = panels.map((_, index) => index === 0);
+
+            function sync({ matches }) {
+              if (matches) mobileOpen = panels.map(panel => panel.open);
+              panels.forEach((panel, index) => {
+                const summary = panel.firstElementChild;
+                const focused = panel.contains(document.activeElement);
+                summary.tabIndex = matches ? -1 : 0;
+                panel.open = matches || mobileOpen[index] || focused;
+                if (matches && summary === document.activeElement) {
+                  panel.querySelector("a")?.focus({ preventScroll: true });
+                }
+              });
+            }
+
+            if (desktop.matches) {
+              panels.forEach(panel => { panel.firstElementChild.tabIndex = -1; });
+            } else {
+              sync(desktop);
+            }
+            desktop.addEventListener("change", sync);
+          })();
+        `} />
+      )}
     </section>
   )
 }
 
 <style>
+  .comparison-summary {
+    list-style: none;
+    cursor: pointer;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+  }
+
+  .comparison-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .comparison-summary:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: inherit;
+  }
+
+  .comparison-label {
+    grid-column: 1;
+    margin-bottom: 0.125rem;
+  }
+
+  .comparison-summary :global(.comparison-indicator) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--primary);
+  }
+
+  .comparison-panel[open] .comparison-summary :global(.comparison-indicator) {
+    rotate: 180deg;
+  }
+
+  @media (min-width: 768px) {
+    .comparison-summary {
+      display: block;
+      min-height: 0;
+      padding: 0;
+      margin-bottom: 0.5rem;
+    }
+
+    .comparison-summary[tabindex="-1"] {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .comparison-label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .comparison-summary[tabindex="-1"] :global(.comparison-indicator) {
+      display: none;
+    }
+
+    .comparison-panel::details-content {
+      display: flex;
+      flex: 1;
+      width: 100%;
+    }
+
+    .comparison-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+  }
+
+  @media (forced-colors: active) {
+    .comparison-summary:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
   .tour-recommendation:focus-within {
     border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
     box-shadow: 0 14px 32px -24px

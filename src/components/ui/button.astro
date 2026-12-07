@@ -4,9 +4,24 @@ interface Props {
   href: string;
   type?: "PRIMARY" | "SECONDARY";
   isExternal?: boolean;
+  variant?: "commercial" | "informative" | "complementary";
+  ariaLabel?: string;
+  target?: string;
+  rel?: string;
+  class?: string;
 }
 
-const { label, href, type = "PRIMARY", isExternal = false } = Astro.props;
+const {
+  label,
+  href,
+  type = "PRIMARY",
+  isExternal = false,
+  variant,
+  ariaLabel,
+  target: linkTarget,
+  rel: linkRel,
+  class: className,
+} = Astro.props;
 
 // Seguridad para links externos
 const target = isExternal ? "_blank" : "_self";
@@ -18,12 +33,92 @@ const classes =
     : "inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-sm transition-all duration-300 bg-[#2a2624] !text-white border border-white/20 hover:bg-[#3a3634] hover:shadow-lg";
 ---
 
-<a
-  href={href}
-  target={target}
-  rel={rel}
-  class={classes}
-  style={`color: ${type === "PRIMARY" ? "white" : "white"}`}
->
-  {label}
-</a>
+{
+  variant ? (
+    <a
+      href={href}
+      target={linkTarget ?? (isExternal ? target : undefined)}
+      rel={linkRel ?? rel}
+      aria-label={ariaLabel}
+      class:list={[
+        "destination-action inline-flex min-h-11 max-w-full items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-center text-sm font-semibold leading-5",
+        {
+          "destination-action--commercial": variant === "commercial",
+          "destination-action--informative": variant === "informative",
+          "destination-action--complementary": variant === "complementary",
+        },
+        className,
+      ]}
+    >
+      <span class="min-w-0 [overflow-wrap:anywhere]">{label}</span>
+      <slot />
+    </a>
+  ) : (
+    <a
+      href={href}
+      target={target}
+      rel={rel}
+      class={classes}
+      style={`color: ${type === "PRIMARY" ? "white" : "white"}`}
+    >
+      {label}
+    </a>
+  )
+}
+
+<style>
+  .destination-action {
+    --action-color: var(--brand);
+    --action-on-color: var(--brand-foreground);
+    background-color: var(--action-color);
+    color: var(--action-on-color);
+    border-color: var(--action-color);
+  }
+
+  .destination-action--commercial {
+    --action-color: var(--action-commercial);
+    --action-on-color: var(--action-commercial-foreground);
+  }
+
+  .destination-action--complementary {
+    background-color: var(--background);
+    color: var(--action-color);
+  }
+
+  @media (hover: hover) {
+    .destination-action:hover {
+      background-color: var(--background);
+      color: var(--action-color);
+    }
+
+    .destination-action--complementary:hover {
+      background-color: var(--action-color);
+      color: var(--action-on-color);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .destination-action {
+      transition:
+        background-color 150ms ease,
+        color 150ms ease;
+    }
+  }
+
+  .destination-action:active > span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .destination-action:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    .destination-action:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+</style>

@@ -12,12 +12,13 @@ import { rewriteUrl } from "@/lib/utils";
 interface Props {
   blog: Blog;
   lang: Lang;
-  variant?: "standard" | "featured";
+  variant?: "standard" | "featured" | "uniform";
 }
 const { blog, lang, variant = "standard" } = Astro.props;
 const t = useTranslations(lang);
 const href = rewriteUrl(`/blog/${blog.slug}`, lang);
 const featured = variant === "featured";
+const uniform = variant === "uniform";
 const image = getImageUrl(blog.portadaImage, featured ? "large" : "medium");
 const category = blog.category_blogs?.[0]?.nombre;
 const dateValue = blog.publishedAt || blog.createdAt;
@@ -35,7 +36,11 @@ const description =
 ---
 
 <article
-  class:list={["home-journal-card", featured && "home-journal-card--featured"]}
+  class:list={[
+    "home-journal-card",
+    featured && "home-journal-card--featured",
+    uniform && "home-journal-card--uniform",
+  ]}
 >
   <div class="journal-link">
     <a
@@ -53,7 +58,9 @@ const description =
               }) || undefined
             }
             sizes={
-              featured
+              uniform
+                ? "(min-width: 1440px) 326px, (min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                : featured
                 ? "(min-width: 1440px) 680px, (min-width: 1024px) 50vw, 100vw"
                 : "(min-width: 1024px) 220px, (min-width: 640px) 30vw, 100vw"
             }
@@ -103,7 +110,7 @@ const description =
       </div>
       <h3><a class="journal-title" href={href}>{blog.titulo}</a></h3>
       {
-        featured && description && (
+        (featured || uniform) && description && (
           <p class="journal-description">{description}</p>
         )
       }
@@ -318,4 +325,89 @@ const description =
       gap: 0.8rem;
     }
   }
+
+  .home-journal-card--uniform {
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: none;
+  }
+
+  .home-journal-card--uniform .journal-link {
+    display: flex;
+    flex-direction: column;
+    color: var(--foreground);
+  }
+
+  .home-journal-card--uniform .journal-photo {
+    display: block;
+    aspect-ratio: 3 / 2;
+    height: auto;
+    min-height: 0;
+    background: var(--muted);
+  }
+
+  .home-journal-card--uniform .journal-photo:not(:has(img)) {
+    aspect-ratio: auto;
+    min-height: 44px;
+  }
+
+  .home-journal-card--uniform .journal-photo img {
+    display: block;
+  }
+
+  .home-journal-card--uniform .journal-content {
+    flex: 1;
+    padding: 1rem;
+    justify-content: flex-start;
+    gap: 0.625rem;
+  }
+
+  .home-journal-card--uniform .journal-meta {
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+  }
+
+  .home-journal-card--uniform .journal-category {
+    background: var(--muted);
+    color: var(--primary);
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: 0.8125rem;
+  }
+
+  .home-journal-card--uniform h3 {
+    display: block;
+    -webkit-line-clamp: none;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+
+  .home-journal-card--uniform .journal-description {
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .home-journal-card--uniform .journal-read {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .home-journal-card--uniform .journal-read:focus-visible {
+    outline-color: var(--primary-foreground);
+  }
+
+  @media (max-width: 639px) {
+    .home-journal-card--uniform {
+      height: auto;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .home-journal-card--uniform .journal-photo:focus-visible,
+    .home-journal-card--uniform .journal-title:focus-visible,
+    .home-journal-card--uniform .journal-read:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
 </style>

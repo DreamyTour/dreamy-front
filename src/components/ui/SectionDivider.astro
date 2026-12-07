@@ -1,13 +1,15 @@
 ---
 interface Props {
   align?: "start" | "center";
+  flush?: boolean;
 }
-const { align = "start" } = Astro.props;
+const { align = "start", flush = false } = Astro.props;
 ---
 
 <div
   class:list={[
     "section-divider",
+    { "section-divider-flush": flush },
     { "section-divider-center": align === "center" },
   ]}
   aria-hidden="true"
@@ -24,6 +26,10 @@ const { align = "start" } = Astro.props;
     gap: 0.75rem;
     margin-block: 1rem;
   }
+  .section-divider-flush {
+    margin-block: 0;
+    --section-divider-color: var(--action-commercial);
+  }
   .section-divider-center {
     justify-content: center;
   }
@@ -32,17 +38,17 @@ const { align = "start" } = Astro.props;
     width: 4rem;
   }
   .divider-line-left {
-    background: linear-gradient(to right, transparent, var(--secondary));
+    background: linear-gradient(to right, transparent, var(--section-divider-color, var(--secondary)));
   }
   .divider-line-right {
-    background: linear-gradient(to left, transparent, var(--secondary));
+    background: linear-gradient(to left, transparent, var(--section-divider-color, var(--secondary)));
   }
   .divider-middle {
     position: relative;
     width: 3rem;
     height: 0.375rem;
     border-radius: 99px;
-    background: var(--secondary);
+    background: var(--section-divider-color, var(--secondary));
   }
   .divider-middle > span {
     position: absolute;

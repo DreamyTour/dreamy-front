@@ -1,6 +1,6 @@
 import { Clock3, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Lang } from "@/lib/i18n";
+import { localizePath, type Lang } from "@/lib/i18n";
 import type { TourSearchItem } from "@/lib/tourSearch";
 import { rewriteUrl } from "@/lib/utils";
 
@@ -65,7 +65,7 @@ export default function TourSearch({ lang }: TourSearchProps) {
 		if (hasRequestedTours.current) return;
 
 		hasRequestedTours.current = true;
-		fetch(rewriteUrl("/tour-search.json", lang))
+		fetch(localizePath("/tour-search.json", lang, { localizeFile: true }))
 			.then((response) => {
 				if (!response.ok) throw new Error(`Tour search: ${response.status}`);
 				return response.json() as Promise<TourSearchItem[]>;

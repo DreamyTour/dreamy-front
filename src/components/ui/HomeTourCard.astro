@@ -1,4 +1,6 @@
 ---
+import Button from "@/components/ui/button.astro";
+import { ArrowRight } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import type { Tour } from "@/types/tours";
 import { useTranslations } from "@/i18n/ui";
@@ -13,9 +15,10 @@ import { rewriteUrl } from "@/lib/utils";
 interface Props {
   tour: Tour;
   lang: Lang;
+  catalog?: "standard" | "compact";
 }
 
-const { tour, lang } = Astro.props;
+const { tour, lang, catalog } = Astro.props;
 const t = useTranslations(lang);
 const href = rewriteUrl(`/${tour.slug}`, lang);
 const featuredImage = Array.isArray(tour.imagenDestacada)
@@ -42,6 +45,11 @@ const difficulty = badges.find((badge) =>
 const service = badges.find((badge) =>
   /service|servicio|servico/.test(normalize(badge.titulo)),
 );
+const characteristics = [
+  { badge: service, Icon: GroupIcon, legacyPadding: "pr-1.5" },
+  { badge: difficulty, Icon: DifficultyIcon, legacyPadding: "px-1.5" },
+  { badge: duration, Icon: DurationIcon, legacyPadding: "pl-1.5" },
+];
 const promotion = tour.cardBadge === "promocion";
 const cardBadge = promotion
   ? t("tour.cardBadge.promotion")
@@ -53,15 +61,32 @@ const cardBadge = promotion
 ---
 
 <article
-  class="translate-y-0 flex h-full flex-col overflow-hidden rounded-[1.15rem] border border-slate-200/70 bg-white shadow-[0_2px_10px_-8px_rgba(13,43,29,0.16)] hover:shadow-[0_5px_16px_-12px_rgba(13,43,29,0.2)] focus-within:shadow-[0_5px_16px_-12px_rgba(13,43,29,0.2)] motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1 motion-safe:transition-[translate,box-shadow] motion-safe:duration-300 motion-safe:ease-out"
+  data-catalog-card={catalog ? "" : undefined}
+  class:list={[
+    "flex h-full flex-col overflow-hidden rounded-[1.15rem] border border-slate-200/70 bg-white shadow-[0_2px_10px_-8px_rgba(13,43,29,0.16)] hover:shadow-[0_5px_16px_-12px_rgba(13,43,29,0.2)] focus-within:shadow-[0_5px_16px_-12px_rgba(13,43,29,0.2)] motion-safe:duration-300 motion-safe:ease-out",
+    catalog
+      ? "@container min-w-0 motion-safe:transition-shadow"
+      : "translate-y-0 motion-safe:hover:-translate-y-1 motion-safe:focus-within:-translate-y-1 motion-safe:transition-[translate,box-shadow]",
+  ]}
 >
   <div
-    class="relative h-[245px] shrink-0 overflow-hidden bg-emerald-950 text-white sm:h-[275px] xl:h-[300px]"
+    class:list={[
+      "relative shrink-0",
+      !catalog &&
+        "h-[245px] overflow-hidden bg-emerald-950 text-white sm:h-[275px] xl:h-[300px]",
+    ]}
   >
     <a
       href={href}
       aria-label={tour.titulo}
-      class="group/image absolute inset-0 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-white"
+      class:list={[
+        "group/image focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-white",
+        catalog
+          ? "relative block overflow-hidden bg-emerald-950 focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:shadow-[inset_0_0_0_2px_white,inset_0_0_0_4px_var(--foreground)]"
+          : "absolute inset-0",
+        catalog === "standard" && "h-[245px] sm:h-[275px] xl:h-[300px]",
+        catalog === "compact" && "aspect-[3/2]",
+      ]}
     >
       {
         imageUrl && imageUrl !== "/og-default.jpg" ? (
@@ -78,25 +103,51 @@ const cardBadge = promotion
         )
       }
     </a>
-    <span
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/80 via-black/25 to-transparent"
-      aria-hidden="true"></span>
+    {
+      !catalog && (
+        <span
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/80 via-black/25 to-transparent"
+          aria-hidden="true"
+        />
+      )
+    }
     {
       cardBadge && (
-        <span class="pointer-events-none absolute left-4 top-3 rounded-full bg-secondary px-3 py-1.5 text-[0.68rem] font-bold text-secondary-foreground shadow-sm">
+        <span
+          class:list={[
+            "pointer-events-none absolute left-4 top-3 rounded-full px-3 py-1.5 text-[0.68rem] font-bold shadow-sm",
+            catalog
+              ? "bg-action-commercial text-action-commercial-foreground"
+              : "bg-secondary text-secondary-foreground",
+          ]}
+        >
           {cardBadge}
         </span>
       )
     }
     <div
-      class="pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white sm:p-5"
+      class:list={[
+        catalog
+          ? "px-4 pt-4"
+          : "pointer-events-none absolute inset-x-0 bottom-0 p-4 text-white sm:p-5",
+      ]}
     >
       <h3
-        class="line-clamp-3 max-w-[25ch] text-[1.25rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-balance sm:text-[1.38rem] xl:text-[1.45rem]"
+        class:list={[
+          "font-extrabold tracking-[-0.035em] text-balance",
+          catalog
+            ? "text-xl leading-tight text-foreground [overflow-wrap:anywhere] lg:text-[1.375rem]"
+            : "line-clamp-3 max-w-[25ch] text-[1.25rem] leading-[1.08] sm:text-[1.38rem] xl:text-[1.45rem]",
+        ]}
       >
         <a
           href={href}
-          class="pointer-events-auto rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          class:list={[
+            "rounded-sm focus-visible:outline-2",
+            catalog
+              ? "hover:underline focus-visible:outline-offset-2 focus-visible:outline-brand"
+              : "pointer-events-auto focus-visible:outline-offset-4 focus-visible:outline-white",
+          ]}
         >
           {tour.titulo}
         </a>
@@ -107,89 +158,107 @@ const cardBadge = promotion
   <div class="flex flex-1 flex-col px-4 pb-4 pt-3.5">
     {
       description && (
-        <p class="mb-3 line-clamp-2 text-[0.8rem] leading-[1.5] text-foreground/85">
+        <p
+          class:list={[
+            "line-clamp-2 text-foreground/85",
+            catalog
+              ? "mb-2 text-sm leading-5 [overflow-wrap:anywhere]"
+              : "mb-3 text-[0.8rem] leading-[1.5]",
+          ]}
+        >
           {description}
         </p>
       )
     }
 
     <dl
-      class="mt-auto grid min-h-10 items-center divide-x divide-border border-t border-border/70 pt-3"
-      style={`grid-template-columns: repeat(${[service, difficulty, duration].filter(Boolean).length || 1}, minmax(0, 1fr))`}
+      class:list={[
+        "grid min-h-10 border-t border-border/70",
+        catalog
+          ? "grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-2 pt-2.5"
+          : "mt-auto items-center divide-x divide-border pt-3",
+      ]}
+      style={catalog
+        ? undefined
+        : `grid-template-columns: repeat(${characteristics.filter(({ badge }) => Boolean(badge)).length || 1}, minmax(0, 1fr))`}
     >
       {
-        service && (
-          <div class="flex min-w-0 items-center gap-1.5 pr-1.5">
-            <dt class="sr-only">{service.titulo}</dt>
-            <span
-              class="grid size-8 shrink-0 place-items-center rounded-md border border-primary/60 bg-transparent text-primary"
-              aria-hidden="true"
-            >
-              <GroupIcon className="size-[1.1rem]" strokeWidth={1.5} />
-            </span>
-            <dd class="min-w-0 text-[0.72rem] font-medium leading-snug text-foreground">
-              {service.content.trim()}
-            </dd>
-          </div>
-        )
-      }
-      {
-        difficulty && (
-          <div class="flex min-w-0 items-center gap-1.5 px-1.5">
-            <dt class="sr-only">{difficulty.titulo}</dt>
-            <span
-              class="grid size-8 shrink-0 place-items-center rounded-md border border-primary/60 bg-transparent text-primary"
-              aria-hidden="true"
-            >
-              <DifficultyIcon className="size-[1.1rem]" strokeWidth={1.5} />
-            </span>
-            <dd class="min-w-0 text-[0.72rem] font-medium leading-snug text-foreground">
-              {difficulty.content.trim()}
-            </dd>
-          </div>
-        )
-      }
-      {
-        duration && (
-          <div class="flex min-w-0 items-center gap-1.5 pl-1.5">
-            <dt class="sr-only">{duration.titulo}</dt>
-            <span
-              class="grid size-8 shrink-0 place-items-center rounded-md border border-primary/60 bg-transparent text-primary"
-              aria-hidden="true"
-            >
-              <DurationIcon className="size-[1.1rem]" strokeWidth={1.5} />
-            </span>
-            <dd class="min-w-0 text-[0.72rem] font-medium leading-snug text-foreground">
-              {duration.content.trim()}
-            </dd>
-          </div>
+        characteristics.map(
+          ({ badge, Icon, legacyPadding }) =>
+            badge && (
+              <div
+                class:list={[
+                  "flex min-w-0 items-center",
+                  catalog ? "gap-2" : `gap-1.5 ${legacyPadding}`,
+                ]}
+              >
+                <dt class="sr-only">{badge.titulo}</dt>
+                <span
+                  class="grid size-8 shrink-0 place-items-center rounded-md border border-primary/60 bg-transparent text-primary"
+                  aria-hidden="true"
+                >
+                  <Icon
+                    className={catalog ? "size-[1.125rem]" : "size-[1.1rem]"}
+                    strokeWidth={1.5}
+                  />
+                </span>
+                <dd
+                  class:list={[
+                    "min-w-0 font-medium leading-snug text-foreground",
+                    catalog
+                      ? "text-xs whitespace-pre-line [overflow-wrap:anywhere]"
+                      : "text-[0.72rem]",
+                  ]}
+                >
+                  {badge.content.trim()}
+                </dd>
+              </div>
+            ),
         )
       }
     </dl>
 
-    <div class="mt-6 flex justify-center">
-      <a
-        href={href}
-        class="group/cta inline-flex min-h-11 items-center gap-3 rounded-[0.65rem] border border-secondary bg-secondary px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-white hover:text-secondary hover:shadow-[0_7px_15px_-10px_rgba(150,22,45,0.4)] focus-visible:bg-white focus-visible:text-secondary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-secondary motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-300 motion-safe:ease-out"
-      >
-        {t("tour.verItinerario")}
-        <span
-          class="grid size-5 shrink-0 translate-x-0 place-items-center rounded-full bg-white text-secondary motion-safe:transition-[translate,background-color] motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover/cta:translate-x-0.5 motion-safe:group-focus-visible/cta:translate-x-0.5 group-hover/cta:bg-secondary/10 group-focus-visible/cta:bg-secondary/10"
-          aria-hidden="true"
-        >
-          <svg
-            class="size-3.5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+    <div class:list={["flex justify-center", catalog ? "mt-auto pt-4" : "mt-6"]}>
+      {
+        catalog ? (
+          <Button
+            variant="commercial"
+            href={href}
+            label={t("tour.verItinerario")}
+            ariaLabel={`${t("tour.verItinerario")}: ${tour.titulo}`}
           >
-            <path d="M5 12h14m-6-6 6 6-6 6"></path>
-          </svg>
-        </span>
-      </a>
+            <ArrowRight
+              size={16}
+              strokeWidth={1.8}
+              aria-hidden="true"
+              className="shrink-0"
+            />
+          </Button>
+        ) : (
+          <a
+            href={href}
+            class="group/cta inline-flex min-h-11 items-center gap-3 rounded-[0.65rem] border border-secondary bg-secondary px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-white hover:text-secondary hover:shadow-[0_7px_15px_-10px_rgba(150,22,45,0.4)] focus-visible:bg-white focus-visible:text-secondary focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-secondary motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-300 motion-safe:ease-out"
+          >
+            {t("tour.verItinerario")}
+            <span
+              class="grid size-5 shrink-0 translate-x-0 place-items-center rounded-full bg-white text-secondary motion-safe:transition-[translate,background-color] motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover/cta:translate-x-0.5 motion-safe:group-focus-visible/cta:translate-x-0.5 group-hover/cta:bg-secondary/10 group-focus-visible/cta:bg-secondary/10"
+              aria-hidden="true"
+            >
+              <svg
+                class="size-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </span>
+          </a>
+        )
+      }
     </div>
   </div>
 </article>

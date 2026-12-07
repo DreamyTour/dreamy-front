@@ -755,6 +755,8 @@ html {
 /* ============================================
    THEME TOKENS
    ============================================ */
+/* Layout foundation: max-w-8xl with px-4 md:px-6 lg:px-8 on destination pages.
+   Use Tailwind's 4px spacing unit: steps 1, 2, 3, 4, 6, 8, 12, 16 and 20. */
 @theme {
   --max-width-8xl: 90rem;
 }
@@ -777,6 +779,10 @@ html {
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-action-commercial: var(--action-commercial);
+  --color-action-commercial-foreground: var(--action-commercial-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -821,7 +827,13 @@ html {
   --accent-warm: oklch(0.82 0.09 80);
   --accent-warm-foreground: oklch(0.38 0.08 60);
 
-  /* Neutral support */
+  /* Semantic roles for new designs. The existing palette remains the source. */
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --action-commercial: var(--secondary);
+  --action-commercial-foreground: var(--secondary-foreground);
+
+  /* Neutral support: text, surfaces, borders, and focus. */
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.52 0 0);
   --border: oklch(0.91 0 0);
@@ -832,6 +844,7 @@ html {
 
   --destructive: var(--secondary);
   --blog-surface: oklch(0.985 0.005 80);
+  /* Editorial shadow colors; components supply the shadow geometry. */
   --blog-card-shadow: oklch(0.38 0.06 40 / 0.08);
   --blog-card-shadow-strong: oklch(0.34 0.07 35 / 0.16);
   --blog-image-shade: oklch(0.12 0.04 150);
@@ -864,6 +877,9 @@ html {
 /* ============================================
    BASE LAYER (Tailwind)
    ============================================ */
+/* Type roles for future components: Outfit for body and Bricolage Grotesque for headings.
+   Proposed: H1 36-48px, H2 30-36px, H3 20-22px, body 16px, secondary 14px.
+   Use the existing Tailwind size scale where it fits; evaluate 1.6 for editorial line height. */
 @layer base {
   body:has(dialog[data-route-image-dialog][open]) {
     overflow: hidden;

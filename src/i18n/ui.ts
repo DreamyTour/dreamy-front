@@ -3,6 +3,9 @@ import { DEFAULT_LANG } from "@/lib/i18n";
 
 export const ui = {
 	es: {
+		"destination.catalog.bolivia": "Nuestros tours en Bolivia",
+		"destination.catalog.peru": "Nuestros paquetes de viaje a Perú",
+		"destination.catalog.featured": "Tours destacados",
 		"purpose.eyebrow": "Nuestros compromisos",
 		"purpose.title": "Turismo con",
 		"purpose.highlight": "propósito",
@@ -66,6 +69,9 @@ export const ui = {
 		"section.sinTours": "Próximamente agregaremos tours en esta sección.",
 	},
 	en: {
+		"destination.catalog.bolivia": "Our Bolivia tours",
+		"destination.catalog.peru": "Our Peru travel packages",
+		"destination.catalog.featured": "Featured tours",
 		"purpose.eyebrow": "Our commitments",
 		"purpose.title": "Travel with",
 		"purpose.highlight": "purpose",
@@ -129,6 +135,9 @@ export const ui = {
 		"section.sinTours": "Tours coming soon to this section.",
 	},
 	pt: {
+		"destination.catalog.bolivia": "Nossos passeios na Bolívia",
+		"destination.catalog.peru": "Nossos pacotes de viagem para o Peru",
+		"destination.catalog.featured": "Passeios em destaque",
 		"purpose.eyebrow": "Nossos compromissos",
 		"purpose.title": "Turismo com",
 		"purpose.highlight": "propósito",

@@ -6,42 +6,52 @@ interface Props {
   count: number;
   previousLabel: string;
   nextLabel: string;
+  destinationControls?: boolean;
+  staticLayout?: boolean;
+  retainControlFocus?: boolean;
 }
-const { id, labelledby, count, previousLabel, nextLabel } = Astro.props;
+const { id, labelledby, count, previousLabel, nextLabel, destinationControls = false, staticLayout = false, retainControlFocus = false } = Astro.props;
 ---
 
-<mobile-card-carousel class="block" role="group" aria-labelledby={labelledby}>
-  <div class="mobile-card-carousel">
-    <button
-      type="button"
-      data-carousel-previous
-      hidden
-      class="mobile-card-carousel-button mobile-card-carousel-button--previous"
-      aria-label={previousLabel}
-      aria-controls={id}
-    >
-      <ChevronLeft size={20} aria-hidden="true" />
-    </button>
-    <slot />
-    <button
-      type="button"
-      data-carousel-next
-      hidden
-      class="mobile-card-carousel-button mobile-card-carousel-button--next"
-      aria-label={nextLabel}
-      aria-controls={id}
-    >
-      <ChevronRight size={20} aria-hidden="true" />
-    </button>
-  </div>
-  <output
-    class="mobile-card-carousel-position"
-    data-carousel-position
-    hidden
-    aria-live="polite"
-    aria-atomic="true">1 / {count}</output
+{staticLayout ? <slot /> : (
+  <mobile-card-carousel
+    class="block"
+    role="group"
+    aria-labelledby={labelledby}
+    data-retain-control-focus={retainControlFocus ? "" : undefined}
   >
-</mobile-card-carousel>
+    <div class:list={["mobile-card-carousel", { "mobile-card-carousel--destination": destinationControls }]}>
+      <button
+        type="button"
+        data-carousel-previous
+        hidden
+        class="mobile-card-carousel-button mobile-card-carousel-button--previous"
+        aria-label={previousLabel}
+        aria-controls={id}
+      >
+        <ChevronLeft size={20} aria-hidden="true" />
+      </button>
+      <slot />
+      <button
+        type="button"
+        data-carousel-next
+        hidden
+        class="mobile-card-carousel-button mobile-card-carousel-button--next"
+        aria-label={nextLabel}
+        aria-controls={id}
+      >
+        <ChevronRight size={20} aria-hidden="true" />
+      </button>
+    </div>
+    <output
+      class="mobile-card-carousel-position"
+      data-carousel-position
+      hidden
+      aria-live="polite"
+      aria-atomic="true">1 / {count}</output
+    >
+  </mobile-card-carousel>
+)}
 
 <script>
   class MobileCardCarousel extends HTMLElement {
@@ -74,6 +84,7 @@ const { id, labelledby, count, previousLabel, nextLabel } = Astro.props;
       this.controller = new AbortController();
       const { signal } = this.controller;
       const mobile = window.matchMedia("(max-width: 639px)");
+      const retainControlFocus = this.hasAttribute("data-retain-control-focus");
       let active = 0;
       const sync = () => {
         previous.hidden =
@@ -96,8 +107,13 @@ const { id, labelledby, count, previousLabel, nextLabel } = Astro.props;
               : nearest,
           0,
         );
-        previous.disabled = active === 0;
-        next.disabled = active === cards.length - 1;
+        if (retainControlFocus) {
+          previous.setAttribute("aria-disabled", String(active === 0));
+          next.setAttribute("aria-disabled", String(active === cards.length - 1));
+        } else {
+          previous.disabled = active === 0;
+          next.disabled = active === cards.length - 1;
+        }
         position.value = `${active + 1} / ${cards.length}`;
         cards.forEach((card, index) => {
           card.inert = index !== active;
@@ -108,6 +124,7 @@ const { id, labelledby, count, previousLabel, nextLabel } = Astro.props;
           0,
           Math.min(cards.length - 1, active + direction),
         );
+        if (retainControlFocus && index === active) return;
         track.scrollTo({
           left: cards[index].offsetLeft - cards[0].offsetLeft,
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -188,6 +205,23 @@ const { id, labelledby, count, previousLabel, nextLabel } = Astro.props;
     .mobile-card-carousel-button:disabled {
       opacity: 0.4;
       cursor: default;
+    }
+    .mobile-card-carousel--destination .mobile-card-carousel-button:not([hidden]) {
+      width: 2.75rem;
+    }
+    .mobile-card-carousel--destination .mobile-card-carousel-button--previous {
+      left: -0.5rem;
+    }
+    .mobile-card-carousel--destination .mobile-card-carousel-button--next {
+      right: -0.5rem;
+    }
+    .mobile-card-carousel--destination .mobile-card-carousel-button:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+    .mobile-card-carousel--destination .mobile-card-carousel-button:active:not(:disabled) {
+      background-color: var(--brand);
+      color: var(--brand-foreground);
     }
     .mobile-card-carousel-position:not([hidden]) {
       display: block;

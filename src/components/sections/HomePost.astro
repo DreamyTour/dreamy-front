@@ -1,5 +1,8 @@
 ---
+import Button from "@/components/ui/button.astro";
+import { ArrowRight } from "lucide-react";
 import SectionDivider from "@/components/ui/SectionDivider.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
 import fetchApi from "@/lib/strapi";
 import type { Blog } from "@/types/blog";
 import type { Lang } from "@/lib/i18n";
@@ -10,6 +13,8 @@ import { rewriteUrl } from "@/lib/utils";
 import MobileCardCarousel from "@/components/ui/MobileCardCarousel.astro";
 
 interface Props {
+  destinationLayout?: boolean;
+  uniformLayout?: boolean;
   data?: sectionCardPost;
   lang: Lang;
   categorySlug?: string;
@@ -27,6 +32,8 @@ const {
   description,
   ctaText,
   ctaHref,
+  destinationLayout = false,
+  uniformLayout = false,
 } = Astro.props;
 
 const t = useTranslations(lang);
@@ -89,27 +96,33 @@ const featuredSpan =
   postsList.length > 0 && (
     <section
       aria-labelledby={titleId}
-      class="content-deferred content-deferred--tall w-full bg-primary/5 py-16 md:py-20"
+      class:list={["content-deferred content-deferred--tall w-full bg-primary/5", destinationLayout ? "py-4" : "py-16 md:py-20", uniformLayout && "journal-section"]}
     >
-      <div class="max-w-8xl mx-auto px-6">
-        <header class="mb-12 max-w-4xl mx-auto text-center md:mb-16">
-          {heading && (
-            <h2
-              id={titleId}
-              class="relative mb-6 inline-block text-4xl font-bold leading-tight tracking-tight text-foreground md:text-5xl"
-            >
-              <span class="relative z-10">{heading}</span>
-            </h2>
-          )}
-          <SectionDivider align="center" />
-          {sectionDescription && (
-            <p class="mx-auto mt-6 max-w-2xl text-muted-foreground">
-              {sectionDescription}
-            </p>
-          )}
-        </header>
+      <div class:list={[!destinationLayout && "max-w-8xl mx-auto px-6"]}>
+        {destinationLayout ? (
+          <SectionHeading id={titleId} title={heading} description={sectionDescription} align="center" />
+        ) : (
+          <header class="mb-12 max-w-4xl mx-auto text-center md:mb-16">
+            {heading && (
+              <h2
+                id={titleId}
+                class="relative mb-6 inline-block text-4xl font-bold leading-tight tracking-tight text-foreground md:text-5xl"
+              >
+                <span class="relative z-10">{heading}</span>
+              </h2>
+            )}
+            <SectionDivider align="center" />
+            {sectionDescription && (
+              <p class="mx-auto mt-6 max-w-2xl text-muted-foreground">
+                {sectionDescription}
+              </p>
+            )}
+          </header>
+        )}
 
         <MobileCardCarousel
+          destinationControls={destinationLayout}
+          retainControlFocus={uniformLayout}
           id={`${titleId}-cards`}
           labelledby={titleId}
           count={postsList.length}
@@ -119,14 +132,14 @@ const featuredSpan =
           <ul
             data-mobile-carousel-track
             id={`${titleId}-cards`}
-            class:list={["m-0 grid list-none grid-cols-1 gap-5 p-0", gridClass]}
+            class:list={["m-0 grid list-none grid-cols-1 gap-5 p-0", uniformLayout ? "journal-grid" : gridClass]}
           >
             {postsList.map((blog: Blog, index: number) => (
-              <li class:list={["min-w-0", index === 0 && featuredSpan]}>
+              <li class:list={["min-w-0", !uniformLayout && index === 0 && featuredSpan]}>
                 <CardPostHome
                   blog={blog}
                   lang={lang}
-                  variant={index === 0 ? "featured" : "standard"}
+                  variant={uniformLayout ? "uniform" : index === 0 ? "featured" : "standard"}
                 />
               </li>
             ))}
@@ -134,27 +147,115 @@ const featuredSpan =
         </MobileCardCarousel>
 
         <div class="mt-12 flex justify-center">
-          <a
-            href={ctaHref ?? rewriteUrl("/blog", lang)}
-            aria-label={ctaText ?? t("aria.verMasSeccion")}
-            class="group inline-flex items-center justify-center gap-2 rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-white shadow-md shadow-secondary/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-secondary/90 hover:shadow-lg hover:shadow-secondary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 focus-visible:ring-offset-2"
-          >
-            {ctaText ?? t("section.verTodoArticulos")}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+          {destinationLayout ? (
+            <Button
+              variant="complementary"
+              href={ctaHref ?? rewriteUrl("/blog", lang)}
+              label={ctaText ?? t("section.verTodoArticulos")}
+              ariaLabel={ctaText ?? t("aria.verMasSeccion")}
             >
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </a>
+              <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" className="shrink-0" />
+            </Button>
+          ) : (
+            <a
+              href={ctaHref ?? rewriteUrl("/blog", lang)}
+              aria-label={ctaText ?? t("aria.verMasSeccion")}
+              class="group inline-flex items-center justify-center gap-2 rounded-full bg-secondary px-6 py-3 text-sm font-semibold text-white shadow-md shadow-secondary/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-secondary/90 hover:shadow-lg hover:shadow-secondary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40 focus-visible:ring-offset-2"
+            >
+              {ctaText ?? t("section.verTodoArticulos")}
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </a>
+          )}
         </div>
       </div>
     </section>
   )
 }
+
+<style>
+  .journal-grid {
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .journal-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .journal-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .journal-section :global(mobile-card-carousel:has([data-carousel-next]:not([hidden]))) {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .journal-section :global(.mobile-card-carousel:has([data-carousel-next]:not([hidden]))) {
+      display: contents;
+    }
+
+    .journal-grid {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      align-items: flex-start;
+      overflow-y: hidden;
+      padding-block: 0.25rem;
+    }
+
+    .journal-grid > li[inert] {
+      contain: size;
+    }
+
+    .journal-section :global(.mobile-card-carousel-button:not([hidden])) {
+      position: static;
+      grid-row: 1;
+      transform: none;
+    }
+
+    .journal-section :global([data-carousel-previous]) {
+      grid-column: 1;
+    }
+
+    .journal-section :global([data-carousel-next]) {
+      grid-column: 3;
+    }
+
+    .journal-section :global([data-carousel-position]:not([hidden])) {
+      grid-row: 1;
+      grid-column: 2;
+      margin-top: 0;
+    }
+
+    .journal-section :global(.mobile-card-carousel-button[aria-disabled="true"]) {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .journal-section :global(.mobile-card-carousel:has([data-carousel-next][hidden])) .journal-grid {
+      scrollbar-width: thin;
+    }
+
+    .journal-section :global(.mobile-card-carousel:has([data-carousel-next][hidden])) .journal-grid::-webkit-scrollbar {
+      display: block;
+    }
+  }
+</style>

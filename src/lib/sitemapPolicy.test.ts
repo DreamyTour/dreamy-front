@@ -24,3 +24,22 @@ test("published posts, blog roots and category pagination remain eligible", () =
 	}
 	expect(isExcludedFromSitemap("/es/checkout/")).toBe(true);
 });
+
+test("noindex Machu Picchu availability tools stay out of the sitemap", () => {
+	for (const path of [
+		"/machu-picchu-availability/",
+		"/es/disponibilidad-machu-picchu/",
+		"/es/pre-reserva-machu-picchu/",
+		"/pt/disponibilidade-machu-picchu/",
+	]) {
+		expect(isExcludedFromSitemap(path)).toBe(true);
+	}
+
+	for (const path of [
+		"/es/availability/",
+		"/machu-picchu-2-days/",
+		"/es/blog/machu-picchu/",
+	]) {
+		expect(isExcludedFromSitemap(path)).toBe(false);
+	}
+});
