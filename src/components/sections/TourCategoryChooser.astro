@@ -90,6 +90,29 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
       { es: "Ver tour", en: "View tour", pt: "Ver tour" }[lang],
   }),
 );
+const balancedColumns = (count: number, maxColumns: number) => {
+  let bestColumns = 1;
+  let fewestEmptyCells = Number.POSITIVE_INFINITY;
+  let fewestRows = Number.POSITIVE_INFINITY;
+
+  for (let columns = 1; columns <= Math.min(count, maxColumns); columns += 1) {
+    const rows = Math.ceil(count / columns);
+    const emptyCells = rows * columns - count;
+    if (
+      emptyCells < fewestEmptyCells ||
+      (emptyCells === fewestEmptyCells && rows < fewestRows)
+    ) {
+      bestColumns = columns;
+      fewestEmptyCells = emptyCells;
+      fewestRows = rows;
+    }
+  }
+
+  return bestColumns;
+};
+const recommendationGridStyle = comparisonLayout
+  ? `--recommendation-columns-mobile: ${balancedColumns(choices.length, 1)}; --recommendation-columns-tablet: ${balancedColumns(choices.length, 2)}; --recommendation-columns-desktop: ${balancedColumns(choices.length, 3)}; --recommendation-columns-wide: ${balancedColumns(choices.length, 4)}`
+  : undefined;
 ---
 
 {
@@ -127,9 +150,12 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
           id="tour-category-choices"
           data-mobile-carousel-track={comparisonLayout ? undefined : ""}
           role="list"
+          style={recommendationGridStyle}
           class:list={[
-            "grid grid-cols-1 md:grid-cols-2",
-            comparisonLayout ? "gap-4 md:gap-6" : "gap-5 md:auto-rows-fr xl:grid-cols-4",
+            "grid",
+            comparisonLayout
+              ? "comparison-recommendation-grid"
+              : "grid-cols-1 gap-5 md:grid-cols-2 md:auto-rows-fr xl:grid-cols-4",
           ]}
         >
           {choices.map(
@@ -146,7 +172,7 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
                 <Recommendation open={comparisonLayout || undefined} class:list={[
                   "flex h-full flex-col items-start rounded-xl border",
                   comparisonLayout
-                    ? "comparison-panel border-border bg-muted/40 [overflow-wrap:anywhere] md:p-6"
+                    ? "comparison-panel border-border bg-muted/40 [overflow-wrap:anywhere] md:p-4 lg:p-5"
                     : "tour-recommendation border-border/80 bg-card p-5 shadow-[0_4px_20px_-16px_rgba(13,43,29,0.2)]",
                 ]}>
                   {comparisonLayout ? (
@@ -184,8 +210,9 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
                         <ul role="list" class="flex flex-wrap gap-1.5">
                           {idealFor.map(({ label: tag, icon: TagIcon }) => (
                             <li class:list={[
-                              "rounded-sm px-2 py-0.5 leading-5 text-muted-foreground",
-                              comparisonLayout ? "max-w-full bg-background text-sm" : "inline-flex items-center gap-1.5 bg-muted/60 text-xs",
+                              comparisonLayout
+                                ? "max-w-full rounded-md border border-primary bg-white px-[10px] py-[5px] text-sm font-medium leading-5 text-primary shadow-none"
+                                : "inline-flex items-center gap-1.5 rounded-sm bg-muted/60 px-2 py-0.5 text-xs leading-5 text-muted-foreground",
                             ]}>
                               {!comparisonLayout && (
                                 <TagIcon
@@ -267,6 +294,11 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
 }
 
 <style>
+  .comparison-recommendation-grid {
+    grid-template-columns: repeat(var(--recommendation-columns-mobile, 1), minmax(0, 1fr));
+    gap: 1rem;
+  }
+
   .comparison-summary {
     list-style: none;
     cursor: pointer;
@@ -305,6 +337,11 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
   }
 
   @media (min-width: 768px) {
+    .comparison-recommendation-grid {
+      grid-template-columns: repeat(var(--recommendation-columns-tablet, 2), minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+    }
+
     .comparison-summary {
       display: block;
       min-height: 0;
@@ -340,6 +377,18 @@ const choices = getValidTourRecommendations(selector, locale, lang).map(
       width: 100%;
     }
 
+  }
+
+  @media (min-width: 1024px) {
+    .comparison-recommendation-grid {
+      grid-template-columns: repeat(var(--recommendation-columns-desktop, 3), minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .comparison-recommendation-grid {
+      grid-template-columns: repeat(var(--recommendation-columns-wide, 4), minmax(0, 1fr));
+    }
   }
 
   @media (forced-colors: active) {
