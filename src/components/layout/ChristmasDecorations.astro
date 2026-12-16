@@ -1,31 +1,65 @@
 ---
-// Purely decorative: the same treatment is shared by es, en and pt.
-const bulbs = Array.from({ length: 28 }, (_, index) => index);
-const flakes = Array.from({ length: 18 }, (_, index) => ({
+// Decorative elements are shared by the Spanish, English and Portuguese layouts.
+const bulbColors = [
+  "bg-amber-300 shadow-[0_0_5px_1px_#fcd34d,0_0_12px_2px_#fcd34d80]",
+  "bg-emerald-300 shadow-[0_0_5px_1px_#6ee7b7,0_0_12px_2px_#6ee7b780]",
+  "bg-cyan-300 shadow-[0_0_5px_1px_#67e8f9,0_0_12px_2px_#67e8f980]",
+  "bg-rose-400 shadow-[0_0_5px_1px_#fb7185,0_0_12px_2px_#fb718580]",
+];
+
+const bulbs = Array.from({ length: 26 }, (_, index) => ({
+  color: bulbColors[(index + Math.floor(index / 2)) % bulbColors.length],
+  tilt: index % 2 ? "rotate-[8deg]" : "-rotate-[8deg]",
+}));
+
+const flakes = Array.from({ length: 16 }, (_, index) => ({
   left: `${(index * 37 + 11) % 100}%`,
-  delay: `${-((index * 13) % 19)}s`,
-  duration: `${14 + (index % 6) * 3}s`,
-  size: `${10 + (index % 4) * 4}px`,
+  delay: `${-((index * 13) % 23)}s`,
+  duration: `${16 + (index % 5) * 4}s`,
+  size: `${10 + (index % 4) * 3}px`,
 }));
 ---
 
-<div class="christmas-lights" aria-hidden="true">
-  <span class="christmas-lights__wire"></span>
+<div
+  class="pointer-events-none absolute inset-x-0 top-0 z-[100] flex h-7 items-start justify-between overflow-hidden px-2 sm:px-5"
+  aria-hidden="true"
+>
+  <span
+    class="absolute -inset-x-[2%] -top-2 h-5 rounded-[50%] border-b-2 border-emerald-950/80 shadow-[0_2px_3px_#071c1680]"
+  ></span>
   {
-    bulbs.map((bulb) => (
+    bulbs.map((bulb, index) => (
       <span
-        class={`christmas-lights__bulb christmas-lights__bulb--${bulb % 4}`}
-      />
+        class:list={[
+          "relative top-1.5 flex w-2 shrink-0 flex-col items-center",
+          bulb.tilt,
+          index % 2 === 0 ? "max-sm:hidden" : "",
+        ]}
+      >
+        <span class="h-1 w-1.5 rounded-t-sm bg-emerald-950" />
+        <span
+          class:list={[
+            "relative block h-2.5 w-1.5 rounded-b-full rounded-t-[45%] ring-1 ring-white/25 after:absolute after:left-0.5 after:top-0.5 after:h-1 after:w-px after:rounded-full after:bg-white/75",
+            bulb.color,
+          ]}
+        />
+      </span>
     ))
   }
 </div>
 
-<div class="christmas-snow" aria-hidden="true">
+<div
+  class="pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden"
+  aria-hidden="true"
+>
   {
-    flakes.map((flake) => (
+    flakes.map((flake, index) => (
       <span
-        class="christmas-snow__flake"
-        style={`--flake-left:${flake.left};--flake-delay:${flake.delay};--flake-duration:${flake.duration};--flake-size:${flake.size}`}
+        class:list={[
+          "absolute -top-8 left-[var(--flake-left)] leading-none text-white opacity-0 drop-shadow-[0_1px_2px_#315a70] motion-safe:animate-[christmas-snowfall_var(--flake-duration)_linear_var(--flake-delay)_infinite]",
+          index > 7 ? "max-sm:hidden" : "",
+        ]}
+        style={`--flake-left:${flake.left};--flake-delay:${flake.delay};--flake-duration:${flake.duration};font-size:${flake.size}`}
       >
         ❄
       </span>
@@ -34,118 +68,18 @@ const flakes = Array.from({ length: 18 }, (_, index) => ({
 </div>
 
 <style>
-  .christmas-lights {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 100;
-    display: flex;
-    justify-content: space-around;
-    height: 24px;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .christmas-lights__wire {
-    position: absolute;
-    top: -7px;
-    left: -1%;
-    width: 102%;
-    height: 17px;
-    border-bottom: 2px solid #24433b;
-    border-radius: 50%;
-    box-shadow: 0 2px 3px #071c16a6;
-  }
-
-  .christmas-lights__bulb {
-    position: relative;
-    top: 7px;
-    width: 6px;
-    height: 10px;
-    flex: none;
-    border-radius: 45% 45% 60% 60%;
-    background: var(--bulb-color);
-    box-shadow:
-      0 0 5px 2px var(--bulb-color),
-      0 0 13px 3px var(--bulb-color);
-    transform: rotate(8deg);
-  }
-
-  .christmas-lights__bulb::before {
-    position: absolute;
-    top: -3px;
-    left: 1px;
-    width: 4px;
-    height: 3px;
-    border-radius: 1px;
-    background: #31544a;
-    content: "";
-  }
-
-  .christmas-lights__bulb--0 {
-    --bulb-color: #f7cc4b;
-  }
-  .christmas-lights__bulb--1 {
-    --bulb-color: #32d79b;
-  }
-  .christmas-lights__bulb--2 {
-    --bulb-color: #56d7e5;
-  }
-  .christmas-lights__bulb--3 {
-    --bulb-color: #f4516e;
-  }
-
-  .christmas-snow {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .christmas-snow__flake {
-    position: absolute;
-    top: -30px;
-    left: var(--flake-left);
-    color: #fff;
-    font-size: var(--flake-size);
-    line-height: 1;
-    opacity: 0;
-    text-shadow:
-      0 0 2px #507c92,
-      0 1px 4px #1f536e;
-    animation: christmas-snowfall var(--flake-duration) linear
-      var(--flake-delay) infinite;
-  }
-
   @keyframes christmas-snowfall {
     0% {
-      transform: translate3d(0, -30px, 0) rotate(0deg);
+      transform: translate3d(-12px, -30px, 0) rotate(-20deg);
       opacity: 0;
     }
-    8% {
-      opacity: 0.8;
-    }
-    90% {
-      opacity: 0.8;
+    10%,
+    88% {
+      opacity: 0.7;
     }
     100% {
-      transform: translate3d(45px, 105vh, 0) rotate(180deg);
+      transform: translate3d(38px, 105vh, 0) rotate(160deg);
       opacity: 0;
-    }
-  }
-
-  @media (max-width: 639px) {
-    .christmas-lights__bulb:nth-of-type(even) {
-      display: none;
-    }
-    .christmas-snow__flake:nth-child(n + 10) {
-      display: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .christmas-snow {
-      display: none;
     }
   }
 </style>
