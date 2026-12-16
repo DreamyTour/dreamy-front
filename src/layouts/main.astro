@@ -15,6 +15,7 @@ import {
   type Lang,
 } from "@/lib/i18n";
 import Header from "@/components/layout/Header.astro";
+import ChristmasDecorations from "@/components/layout/ChristmasDecorations.astro";
 import Footer from "@/components/layout/Footer.astro";
 
 import WhatsAppFloatingButton from "@/components/layout/WhatsAppFloatingButton.astro";
@@ -136,6 +137,7 @@ const transitionEnabled = enableViewTransitions &&
     <SEO {...seoProps} />
   </head>
   <body>
+    <ChristmasDecorations />
     <!-- Google Tag Manager (noscript) -->
     <noscript>
       <iframe
