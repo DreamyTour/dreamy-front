@@ -4,7 +4,41 @@ import SectionDivider from "@/components/ui/SectionDivider.astro";
 import ProjectGallery from "@/components/content/ProjectGallery.astro";
 import { ArrowLeft, Heart, MapPin, Images } from "lucide-react";
 
+const lang = Astro.url.pathname.startsWith("/pt/")
+  ? "pt"
+  : Astro.url.pathname.startsWith("/social-project/")
+    ? "en"
+    : "es";
+const tandana2026 = {
+  es: {
+    title: "Navidad en Tandaña, Nación Q'ero",
+    place: "Tandaña · Nación Q'ero · Cusco",
+    text: "En 2026 viajamos a Tandaña, comunidad altoandina de la Nación Q'ero, conocida como el último ayllu inca del Cusco. Entre paisajes y caminos de montaña, compartimos una chocolatada, entregamos juguetes y celebramos la Navidad con los niños y sus familias. Nos llevamos la alegría de este encuentro y el recuerdo de un día lleno de unión. ¡Feliz Navidad les desea la familia de Dreamy Tours!",
+    photoAlt: "Celebración navideña con la comunidad de Tandaña",
+  },
+  en: {
+    title: "Christmas in Tandaña, Q'ero Nation",
+    place: "Tandaña · Q'ero Nation · Cusco",
+    text: "In 2026 we travelled to Tandaña, a high Andean community of the Q'ero Nation, known as Cusco's last Inca ayllu. After crossing mountain landscapes, we shared hot chocolate, gave toys and celebrated Christmas with local children and their families. We left with warm memories of a day filled with joy and togetherness. The Dreamy Tours family wishes everyone a merry Christmas!",
+    photoAlt: "Christmas celebration with the Tandaña community",
+  },
+  pt: {
+    title: "Natal em Tandaña, Nação Q'ero",
+    place: "Tandaña · Nação Q'ero · Cusco",
+    text: "Em 2026 viajamos a Tandaña, comunidade altoandina da Nação Q'ero, conhecida como o último ayllu inca de Cusco. Depois de percorrer paisagens e caminhos de montanha, compartilhamos chocolate quente, entregamos brinquedos e celebramos o Natal com as crianças e suas famílias. Voltamos com boas lembranças de um dia cheio de alegria e união. A família Dreamy Tours deseja a todos um feliz Natal!",
+    photoAlt: "Celebração de Natal com a comunidade de Tandaña",
+  },
+}[lang];
+
 const campaigns = [
+  {
+    year: "2026",
+    title: tandana2026.title,
+    place: tandana2026.place,
+    text: tandana2026.text,
+    folder: "2026-tandana/",
+    photos: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"],
+  },
   {
     year: "2025",
     title: "Juegos y alegría en Saylla",
@@ -217,18 +251,22 @@ const saylla2025Descriptions = [
                             title={`${campaign.title} · ${campaign.year}`}
                             images={campaign.photos.map((photo, i) => ({
                               src: `/imagenes/proyecto-social/navidad/${campaign.folder || ""}${photo}.webp`,
-                              preview: campaign.folder
-                                ? `/imagenes/proyecto-social/navidad/${campaign.folder}${photo}-800.webp`
-                                : undefined,
-                              thumbnail: campaign.folder
-                                ? `/imagenes/proyecto-social/navidad/${campaign.folder}${photo}-thumb.webp`
-                                : undefined,
+                              preview:
+                                campaign.folder && campaign.year !== "2026"
+                                  ? `/imagenes/proyecto-social/navidad/${campaign.folder}${photo}-800.webp`
+                                  : undefined,
+                              thumbnail:
+                                campaign.folder && campaign.year !== "2026"
+                                  ? `/imagenes/proyecto-social/navidad/${campaign.folder}${photo}-thumb.webp`
+                                  : undefined,
                               alt:
-                                campaign.year === "2025"
-                                  ? saylla2025Descriptions[i]
-                                  : campaign.year === "2024"
-                                    ? saylla2024Descriptions[i]
-                                    : `${campaign.title}: recuerdo ${i + 1} de la campaña navideña de Dreamy Tours`,
+                                campaign.year === "2026"
+                                  ? `${tandana2026.photoAlt}, ${i + 1}`
+                                  : campaign.year === "2025"
+                                    ? saylla2025Descriptions[i]
+                                    : campaign.year === "2024"
+                                      ? saylla2024Descriptions[i]
+                                      : `${campaign.title}: recuerdo ${i + 1} de la campaña navideña de Dreamy Tours`,
                             }))}
                           />
                         ) : (
