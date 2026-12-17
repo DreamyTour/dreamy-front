@@ -377,10 +377,6 @@ export default function DesktopMenu({ menu, lang, overlay = false }: Props) {
 								const intro = isPeruTours
 									? peruIntro
 									: { ...generalIntroCopy[lang], title: item.link.label };
-								const isAboutUs =
-									/(?:about\s*us|sobre\s*(?:nosotros|n[oó]s)|quem\s*somos)/i.test(
-										`${item.link.label} ${item.link.url ?? ""}`,
-									);
 								const isIncaTrail =
 									/(?:inca[\s-]*trails?|(?:camino|caminho|trilha)[\s-]*(?:de[\s-]*)?inca)/i.test(
 										`${item.link.label} ${item.link.url ?? ""}`,
@@ -595,9 +591,7 @@ export default function DesktopMenu({ menu, lang, overlay = false }: Props) {
 															viewMore={copy.viewMore}
 															href={categoryHref}
 															image={
-															isAboutUs
-																? "/imagenes/personal-dreamy-tours.webp"
-																: item.imagen?.url
+																item.imagen?.url
 																	? getImageUrl(item.imagen, "medium")
 																	: MEGA_MENU_FALLBACK_IMAGE
 															}
