@@ -378,7 +378,7 @@ export default function DesktopMenu({ menu, lang, overlay = false }: Props) {
 									? peruIntro
 									: { ...generalIntroCopy[lang], title: item.link.label };
 								const isAboutUs =
-									/(?:about\s*us|sobre\s*(?:nosotros|n[oó]s)|quem\s*somos)/i.test(
+									/(?:about\s*us|(?:sobre\s*)?nosotros|sobre\s*n[oó]s|quem\s*somos)/i.test(
 										`${item.link.label} ${item.link.url ?? ""}`,
 									);
 								const isIncaTrail =
