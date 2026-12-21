@@ -355,10 +355,10 @@ export default function DesktopMenu({ menu, lang, overlay = false }: Props) {
 											className="mx-1 flex h-11 items-center rounded-md px-2 transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
 										>
 											<img
-												src="/logo-dt.webp"
+												src="/logo-navidad.webp"
 												alt="Dreamy Tours"
-												width={400}
-												height={125}
+												width={808}
+												height={365}
 												className="h-8 w-auto"
 											/>
 										</a>
