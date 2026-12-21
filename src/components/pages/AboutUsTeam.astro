@@ -32,7 +32,9 @@ const copyByLang = {
       "También contamos con personas que cuidan nuestra web, comparten ideas para tus próximas aventuras y organizan la documentación de tu reserva. Aquí puedes conocernos.",
     ],
     technology: "Tecnología & IT",
-    technologyRoles: ["Web Developer", "Web Master & SEO", "Social Manager"],
+    marketing: "Marketing",
+    technologyRoles: ["Web Developer", "Web Master & SEO", "Asistente de SEO"],
+    marketingRoles: ["Social Manager", "Marketing"],
     operations: "Operaciones",
     accounting: "Contabilidad",
     operationsRole: "Operaciones",
@@ -82,11 +84,13 @@ const copyByLang = {
       "Our team also takes care of our website, shares ideas for your next adventure and organizes your booking documents. Meet us here.",
     ],
     technology: "Technology & IT",
+    marketing: "Marketing",
     technologyRoles: [
       "Web Developer",
       "Webmaster & SEO Specialist",
-      "Social Media Manager",
+      "SEO Assistant",
     ],
+    marketingRoles: ["Social Media Manager", "Marketing"],
     operations: "Operations",
     accounting: "Accounting",
     operationsRole: "Operations",
@@ -135,11 +139,13 @@ const copyByLang = {
       "Também contamos com pessoas que cuidam do nosso site, compartilham ideias para suas próximas aventuras e organizam a documentação da sua reserva. Aqui você pode nos conhecer.",
     ],
     technology: "Tecnologia e TI",
+    marketing: "Marketing",
     technologyRoles: [
       "Desenvolvedor Web",
       "Webmaster e SEO",
-      "Gestor de Redes Sociais",
+      "Assistente de SEO",
     ],
+    marketingRoles: ["Gestor de Redes Sociais", "Marketing"],
     operations: "Operações",
     accounting: "Contabilidade",
     operationsRole: "Operações",
@@ -179,6 +185,7 @@ const technologyTeam = [
     name: "Erian Bejar",
     role: copy.technologyRoles[0],
     image: "/imagenes/personal/erian.webp",
+    imageBg: "bg-[#e5e3e1]",
     alt: `Erian Bejar, ${copy.technologyRoles[0]}`,
     tags: [
       "Astro",
@@ -197,6 +204,7 @@ const technologyTeam = [
     name: "Yuri Alata",
     role: copy.technologyRoles[1],
     image: "/imagenes/personal/jack.webp",
+    imageBg: "bg-[#f8f3f2]",
     alt: `Yuri Alata, ${copy.technologyRoles[1]}`,
     tags: [
       "Semrush",
@@ -212,10 +220,31 @@ const technologyTeam = [
     tagLabel: copy.seoTools,
   },
   {
-    name: "Junior",
+    name: "Hugo Mamani",
     role: copy.technologyRoles[2],
+    image: "/imagenes/personal/hugo.webp",
+    imageBg: "bg-[#f2f1f6]",
+    alt: `Hugo Mamani, ${copy.technologyRoles[2]}`,
+    tags: ["Workers", "Git", "VPS", "Astro"],
+    tagLabel: copy.technology,
+  },
+];
+const marketingTeam = [
+  {
+    name: "Junior",
+    role: copy.marketingRoles[0],
     image: "/imagenes/personal/junior.webp",
-    alt: `Junior, ${copy.technologyRoles[2]}`,
+    imageBg: "bg-[#f8f8f8]",
+    alt: `Junior, ${copy.marketingRoles[0]}`,
+    tags: copy.socialTags,
+    tagLabel: copy.socialTools,
+  },
+  {
+    name: "Soledad",
+    role: copy.marketingRoles[0],
+    image: "/imagenes/personal/soledad.webp",
+    imageBg: "bg-[#e3e3e5]",
+    alt: `Soledad, ${copy.marketingRoles[0]}`,
     tags: copy.socialTags,
     tagLabel: copy.socialTools,
   },
@@ -405,48 +434,70 @@ const operatingDepartments = [
       aria-hidden="true"></span>
   </div>
 
-  <section class="mt-10 md:mt-12" aria-labelledby="department-tecnologia">
-    <div class="mb-6 flex items-center gap-3">
-      <span class="h-8 w-1 rounded-full bg-secondary" aria-hidden="true"
-      ></span><h3 id="department-tecnologia" class="text-xl font-bold">
-        {copy.technology}
-      </h3>
-    </div>
-    <ul class="grid list-none gap-6 p-0 md:grid-cols-3" role="list">
+  {
+    [
       {
-        technologyTeam.map((member) => (
-          <li
-            id={member === yuri ? yuriAnchor : undefined}
-            class="overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-[0_16px_34px_-30px_color-mix(in_oklab,var(--foreground)_65%,transparent)] transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none"
-          >
-            <img
-              class="!my-0 block h-auto min-h-0 w-full object-contain object-top"
-              src={member.image}
-              alt={member.alt}
-              width="640"
-              height="480"
-              loading="lazy"
-              decoding="async"
-            />
-            <div class="min-w-0 p-6 text-center">
-              <h4 class="m-0 text-xl font-bold">{member.name}</h4>
-              <p class="mt-1 font-bold text-primary">{member.role}</p>
+        id: "department-tecnologia",
+        title: copy.technology,
+        members: technologyTeam,
+      },
+      {
+        id: "department-marketing",
+        title: copy.marketing,
+        members: marketingTeam,
+      },
+    ].map((department) => (
+      <section class="mt-10 md:mt-12" aria-labelledby={department.id}>
+        <div class="mb-6 flex items-center gap-3">
+          <span class="h-8 w-1 rounded-full bg-secondary" aria-hidden="true" />
+          <h3 id={department.id} class="text-xl font-bold">
+            {department.title}
+          </h3>
+        </div>
+        <ul class="grid list-none gap-6 p-0 md:grid-cols-3" role="list">
+          {department.members.map((member) => (
+            <li
+              id={member === yuri ? yuriAnchor : undefined}
+              class="flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border bg-card shadow-[0_16px_34px_-30px_color-mix(in_oklab,var(--foreground)_65%,transparent)] transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none"
+            >
               <div
-                class="mt-4 flex flex-wrap justify-center gap-2"
-                aria-label={member.tagLabel}
+                class:list={[
+                  "aspect-[4/3] w-full overflow-hidden",
+                  member.imageBg,
+                ]}
               >
-                {member.tags.map((tag) => (
-                  <span class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
-                    {tag}
-                  </span>
-                ))}
+                <img
+                  class="!my-0 block h-full w-full object-contain"
+                  src={member.image}
+                  alt={member.alt}
+                  width="640"
+                  height="480"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+              <div class="min-w-0 flex-1 p-6 text-center">
+                <h4 class="m-0 text-xl font-bold">{member.name}</h4>
+                <p class="mt-1 font-bold text-primary">{member.role}</p>
+                {member.tags.length > 0 && (
+                  <div
+                    class="mt-4 flex flex-wrap justify-center gap-2"
+                    aria-label={member.tagLabel}
+                  >
+                    {member.tags.map((tag) => (
+                      <span class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
 
   {
     operatingDepartments.map((department) => (
