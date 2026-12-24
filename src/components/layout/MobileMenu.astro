@@ -1,5 +1,5 @@
 ---
-import { LANGS, type Lang, type LocalizedHrefMap } from "@/lib/i18n";
+import { type Lang, type LocalizedHrefMap } from "@/lib/i18n";
 import { rewriteUrl } from "@/lib/utils";
 import type { Link, MenuItem, Menu as MenuType } from "@/types/global";
 
@@ -12,7 +12,10 @@ interface Props {
 }
 
 const { menu, quickActions = [], logoUrl, lang, languageUrls } = Astro.props;
-const availableLangs = LANGS.filter((locale) => languageUrls[locale]);
+const languageOrder: Lang[] = ["es", "en", "pt"];
+const availableLangs = languageOrder.filter(
+  (locale) => locale !== lang && languageUrls[locale],
+);
 const languageNames: Record<Lang, string> = {
   en: "English",
   es: "Español",
@@ -23,21 +26,26 @@ const languageFlags: Record<Lang, string> = {
   es: "/imagenes/flag/es.svg",
   pt: "/imagenes/flag/br.svg",
 };
+const languageSwitcherLabel: Record<Lang, string> = {
+  es: "Cambiar idioma",
+  en: "Change language",
+  pt: "Mudar idioma",
+};
 ---
 
 <section
   class="relative xl:hidden"
   data-mobile-menu-root
   data-scroll-mode="static"
-  data-current-lang={lang}
-  data-available-langs={availableLangs.join(",")}
 >
   <div class="mobile-nav-surface flow-root" data-mobile-nav-surface>
     <nav
       class="relative z-50 mx-3 mt-3 rounded-2xl border border-white/70 bg-white px-3 py-2.5 shadow-[0_18px_45px_-30px_rgba(4,31,20,0.55)] max-[360px]:mx-1.5"
       aria-label="Controles móviles"
     >
-      <ul class="mobile-header-controls flex list-none items-center gap-2.5 p-0 max-[360px]:gap-0">
+      <ul
+        class="mobile-header-controls flex list-none items-center gap-2.5 p-0 max-[360px]:gap-0"
+      >
         <li class="min-w-0 shrink-0">
           <a href={logoUrl} class="block" aria-label="Dreamy Tours - inicio">
             <img
@@ -51,88 +59,40 @@ const languageFlags: Record<Lang, string> = {
           </a>
         </li>
 
-        <li class="ml-auto">
-          <details class="group relative" data-language-switcher>
-            <summary
-              aria-label="Cambiar idioma"
-              class="inline-flex h-11 min-w-[116px] cursor-pointer list-none items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-white/80 px-2.5 text-[13px] font-semibold text-slate-800 shadow-[0_8px_22px_-18px_rgba(15,23,42,0.75)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-primary/25 hover:bg-white hover:shadow-[0_10px_26px_-18px_rgba(15,23,42,0.85)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden"
-            >
-              <span class="inline-flex items-center gap-2">
-                <span
-                  class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.12)]"
-                >
-                  <img
-                    src={languageFlags[lang]}
-                    alt=""
-                    aria-hidden="true"
-                    class="h-full w-full object-cover"
-                    loading="eager"
-                  />
-                </span>
-                <span>{languageNames[lang]}</span>
-              </span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                class="size-4 text-slate-500 transition-transform duration-200 group-open:rotate-180"
-                aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg
-              >
-            </summary>
-
-            <div
-              id="language-menu-mobile"
-              role="menu"
-              data-language-menu
-              class="absolute right-0 z-50 mt-2 min-w-[170px] overflow-hidden rounded-xl border border-white/80 bg-white p-1.5 shadow-[0_20px_45px_-24px_rgba(4,31,20,0.42)]"
-            >
+        <li class="ml-auto min-w-0">
+          <nav aria-label={languageSwitcherLabel[lang]}>
+            <ul class="flex list-none items-center p-0">
               {
-                availableLangs.map((optionLang) => {
-                  const selected = optionLang === lang;
-                  return (
+                availableLangs.map((optionLang, index) => (
+                  <li class="flex items-center">
+                    {index > 0 && (
+                      <span
+                        class="mx-0.5 h-5 w-px bg-slate-200"
+                        aria-hidden="true"
+                      />
+                    )}
                     <a
                       href={languageUrls[optionLang]}
-                      role="menuitemradio"
-                      aria-checked={selected}
-                      data-language={optionLang}
-                      class:list={[
-                        "flex w-full items-center justify-between gap-3 rounded-sm px-3 py-2 text-left text-sm transition-colors duration-150 focus-visible:outline-none",
-                        selected
-                          ? "bg-primary/10 font-semibold text-primary ring-1 ring-inset ring-primary/15 hover:bg-primary/12 focus-visible:bg-primary/12"
-                          : "text-slate-700 hover:bg-slate-100 focus-visible:bg-slate-100",
-                      ]}
+                      lang={optionLang}
+                      aria-label={languageNames[optionLang]}
+                      class="inline-flex h-11 items-center gap-1 rounded-md px-1.5 text-xs font-bold text-slate-700 transition-colors hover:bg-primary/5 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-[360px]:px-1"
                     >
-                      <span class="inline-flex items-center gap-2.5">
-                        <span class="grid size-6 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 shadow-[0_1px_2px_rgba(15,23,42,0.12)]">
-                          <img
-                            src={languageFlags[optionLang]}
-                            alt=""
-                            aria-hidden="true"
-                            class="h-full w-full object-cover"
-                            loading="lazy"
-                          />
-                        </span>
-                        <span>{languageNames[optionLang]}</span>
-                      </span>
-                      {selected && (
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2.5"
-                          class="size-4 text-primary"
+                      <span class="grid size-5 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200 bg-slate-100">
+                        <img
+                          src={languageFlags[optionLang]}
+                          alt=""
                           aria-hidden="true"
-                        >
-                          <path d="m5 12 4 4L19 6" />
-                        </svg>
-                      )}
+                          class="h-full w-full object-cover"
+                          loading="eager"
+                        />
+                      </span>
+                      <span>{optionLang.toUpperCase()}</span>
                     </a>
-                  );
-                })
+                  </li>
+                ))
               }
-            </div>
-          </details>
+            </ul>
+          </nav>
         </li>
 
         <li>
@@ -370,12 +330,6 @@ const languageFlags: Record<Lang, string> = {
         const closeIcon = root.querySelector<SVGElement>(
           "[data-menu-close-icon]",
         );
-        const languageSwitcher = root.querySelector<HTMLDetailsElement>(
-          "[data-language-switcher]",
-        );
-        const languageMenu = root.querySelector<HTMLElement>(
-          "[data-language-menu]",
-        );
         const surface = root.querySelector<HTMLElement>(
           "[data-mobile-nav-surface]",
         );
@@ -397,12 +351,8 @@ const languageFlags: Record<Lang, string> = {
             lastScrollY = currentY;
             return;
           }
-          // Keep navigation available while someone uses the menu or language picker.
-          if (
-            !menu.hidden ||
-            languageSwitcher?.open ||
-            surface.contains(document.activeElement)
-          ) {
+          // Keep navigation available while someone uses the menu.
+          if (!menu.hidden || surface.contains(document.activeElement)) {
             setScrollMode("visible");
             lastScrollY = currentY;
             return;
@@ -493,30 +443,8 @@ const languageFlags: Record<Lang, string> = {
             });
           });
 
-        languageMenu
-          ?.querySelectorAll<HTMLAnchorElement>("[data-language]")
-          .forEach((link) => {
-            link.addEventListener("click", (event) => {
-              const nextLang = link.dataset.language;
-              languageSwitcher?.removeAttribute("open");
-              if (nextLang === root.dataset.currentLang) {
-                event.preventDefault();
-                return;
-              }
-            });
-          });
-
-        document.addEventListener("pointerdown", (event) => {
-          if (
-            languageSwitcher &&
-            !languageSwitcher.contains(event.target as Node)
-          ) {
-            languageSwitcher.removeAttribute("open");
-          }
-        });
         document.addEventListener("keydown", (event) => {
           if (event.key === "Escape") {
-            languageSwitcher?.removeAttribute("open");
             if (toggle.getAttribute("aria-expanded") === "true")
               setMenuOpen(false, true);
             return;
