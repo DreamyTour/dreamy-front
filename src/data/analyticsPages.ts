@@ -2,7 +2,6 @@
   es: {
     paths: ["/analytics/", "/analytics/privacidad/"],
     language: "Idioma",
-    home: "Inicio",
     privacy: "Política de privacidad",
     contact: "Contacto",
     intro:
@@ -40,7 +39,6 @@
   en: {
     paths: ["/analytics/en/", "/analytics/en/privacy/"],
     language: "Language",
-    home: "Home",
     privacy: "Privacy policy",
     contact: "Contact",
     intro:
@@ -77,7 +75,6 @@
   pt: {
     paths: ["/analytics/pt/", "/analytics/pt/privacidade/"],
     language: "Idioma",
-    home: "Início",
     privacy: "Política de privacidade",
     contact: "Contato",
     intro:

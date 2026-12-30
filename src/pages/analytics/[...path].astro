@@ -27,14 +27,12 @@ const email = "marketing.dreamytours@gmail.com";
   </head>
   <body>
     <header>
-      <a href={copy.paths[0]}
-        ><img
-          src="/logo-dreamytours.svg"
-          alt="Dreamy Tours"
-          width="84"
-          height="64"
-        /></a
-      >
+      <img
+        src="/logo-dreamytours.svg"
+        alt="Dreamy Tours"
+        width="84"
+        height="64"
+      />
       <nav aria-label={copy.language}>
         {
           Object.entries(analyticsPages).map(([code, page]) => (
@@ -50,7 +48,6 @@ const email = "marketing.dreamytours@gmail.com";
       </nav>
     </header>
     <main>
-      {privacy && <a href={copy.paths[0]}>← {name}</a>}
       <h1>{privacy ? copy.privacy : name}</h1>
       <p class="intro">{privacy ? copy.policyIntro : copy.intro}</p>
       {
@@ -90,7 +87,6 @@ const email = "marketing.dreamytours@gmail.com";
     </main>
     <footer>
       <span>{copy.contact} · <a href={"mailto:" + email}>{email}</a></span>
-      {privacy && <a href={copy.paths[0]}>{copy.home}</a>}
     </footer>
   </body>
 </html>
