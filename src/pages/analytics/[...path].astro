@@ -1,0 +1,198 @@
+﻿---
+import { analyticsPages } from "../../data/analyticsPages";
+
+export function getStaticPaths() {
+  return Object.entries(analyticsPages).flatMap(([lang, copy]) =>
+    copy.paths.map((path, index) => ({
+      params: { path: path.slice("/analytics/".length, -1) || undefined },
+      props: { lang, copy, index },
+    })),
+  );
+}
+
+const { lang, copy, index } = Astro.props;
+const privacy = index === 1;
+const name = "Dreamy Tours Analytics";
+const email = "marketing.dreamytours@gmail.com";
+---
+
+<!doctype html>
+<html lang={lang === "pt" ? "pt-BR" : lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>{privacy ? copy.privacy + " | " + name : name}</title>
+  </head>
+  <body>
+    <header>
+      <a href={copy.paths[0]}
+        ><img
+          src="/logo-dreamytours.svg"
+          alt="Dreamy Tours"
+          width="84"
+          height="64"
+        /></a
+      >
+      <nav aria-label={copy.language}>
+        {
+          Object.entries(analyticsPages).map(([code, page]) => (
+            <a
+              href={page.paths[index]}
+              hreflang={code}
+              aria-current={lang === code ? "page" : undefined}
+            >
+              {code.toUpperCase()}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    <main>
+      {privacy && <a href={copy.paths[0]}>← {name}</a>}
+      <h1>{privacy ? copy.privacy : name}</h1>
+      <p class="intro">{privacy ? copy.policyIntro : copy.intro}</p>
+      {
+        privacy ? (
+          <>
+            {copy.sections.map(([title, content]) => (
+              <section>
+                <h2>{title}</h2>
+                <p>{content}</p>
+              </section>
+            ))}
+            <section>
+              <h2>{copy.control}</h2>
+              <p>{copy.removal}</p>
+              <a href="https://myaccount.google.com/connections">
+                {copy.revoke} ↗
+              </a>
+            </section>
+            <p>
+              {copy.limited}{" "}
+              <a href="https://developers.google.com/terms/api-services-user-data-policy">
+                {copy.policyLink} ↗
+              </a>
+            </p>
+          </>
+        ) : (
+          <>
+            <section>
+              <h2>{copy.access}</h2>
+              <p>{copy.explanation}</p>
+              <p>{copy.detail}</p>
+            </section>
+            <div class="actions">
+              <a class="button" href="https://analytics.dreamy.tours/">
+                {copy.open} ↗
+              </a>
+              <a href={copy.paths[1]}>{copy.privacy}</a>
+            </div>
+          </>
+        )
+      }
+    </main>
+    <footer>
+      <span>{copy.contact} · <a href={"mailto:" + email}>{email}</a></span>
+      {privacy && <a href={copy.paths[0]}>{copy.home}</a>}
+    </footer>
+  </body>
+</html>
+<style>
+  html {
+    background: #f5f7fc;
+    color: #192443;
+    font:
+      1rem/1.6 system-ui,
+      sans-serif;
+  }
+  body {
+    max-width: 48rem;
+    margin: auto;
+    padding: 0 1rem 2rem;
+  }
+  header,
+  footer,
+  nav,
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  header,
+  footer {
+    padding: 1.25rem 0;
+  }
+  img {
+    display: block;
+    object-fit: contain;
+  }
+  a {
+    color: #4733b5;
+    text-underline-offset: 0.2em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  nav {
+    gap: 0.25rem;
+  }
+  nav a,
+  .button {
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.65rem;
+    text-decoration: none;
+    font-size: 0.875rem;
+  }
+  nav a:hover {
+    background: #e7e6fa;
+  }
+  nav a[aria-current],
+  .button {
+    background: #4733b5;
+    color: white;
+  }
+  .button:hover {
+    background: #36258b;
+  }
+  main {
+    padding: clamp(1.2rem, 5vw, 3rem);
+    border-radius: 1.25rem;
+    background: linear-gradient(105deg, #7143ef, #1476cb, #00ac98) top/100% 6px
+      no-repeat white;
+    box-shadow: 0 12px 38px #1526510d;
+  }
+  h1,
+  h2 {
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    margin: 0.6rem 0;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+  }
+  h2 {
+    font-size: 1.25rem;
+  }
+  p {
+    color: #425170;
+    margin: 0.7rem 0;
+  }
+  .intro {
+    font-size: 1.125rem;
+  }
+  section {
+    margin: 1.6rem 0;
+    padding-top: 1rem;
+    border-top: 1px solid #dee4f0;
+  }
+  .actions {
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+  footer {
+    font-size: 0.875rem;
+  }
+</style>
