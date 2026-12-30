@@ -83,12 +83,7 @@ const email = "marketing.dreamytours@gmail.com";
               <p>{copy.explanation}</p>
               <p>{copy.detail}</p>
             </section>
-            <div class="actions">
-              <a class="button" href="https://analytics.dreamy.tours/">
-                {copy.open} ↗
-              </a>
-              <a href={copy.paths[1]}>{copy.privacy}</a>
-            </div>
+            <a href={copy.paths[1]}>{copy.privacy}</a>
           </>
         )
       }
@@ -114,8 +109,7 @@ const email = "marketing.dreamytours@gmail.com";
   }
   header,
   footer,
-  nav,
-  .actions {
+  nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -139,8 +133,7 @@ const email = "marketing.dreamytours@gmail.com";
   nav {
     gap: 0.25rem;
   }
-  nav a,
-  .button {
+  nav a {
     padding: 0.6rem 0.85rem;
     border-radius: 0.65rem;
     text-decoration: none;
@@ -149,13 +142,9 @@ const email = "marketing.dreamytours@gmail.com";
   nav a:hover {
     background: #e7e6fa;
   }
-  nav a[aria-current],
-  .button {
+  nav a[aria-current] {
     background: #4733b5;
     color: white;
-  }
-  .button:hover {
-    background: #36258b;
   }
   main {
     padding: clamp(1.2rem, 5vw, 3rem);
@@ -187,10 +176,6 @@ const email = "marketing.dreamytours@gmail.com";
     margin: 1.6rem 0;
     padding-top: 1rem;
     border-top: 1px solid #dee4f0;
-  }
-  .actions {
-    justify-content: flex-start;
-    gap: 1.5rem;
   }
   footer {
     font-size: 0.875rem;

@@ -12,7 +12,6 @@
       "Cuando una persona autorizada conecta Google Analytics 4, la aplicación solicita permiso de solo lectura para consultar la propiedad de Dreamy Tours. El equipo puede comparar períodos, filtrar por idioma o país y descargar informes en Excel.",
     detail:
       "El permiso permite leer informes. Los cambios en la configuración de Google Analytics quedan fuera de su alcance.",
-    open: "Acceso del equipo",
     policyIntro:
       "Esta política explica cómo Dreamy Tours trata los datos de Google cuando su equipo conecta una propiedad de Google Analytics 4 a Dreamy Tours Analytics.",
     sections: [
@@ -51,7 +50,6 @@
       "When an authorized user connects Google Analytics 4, the application requests read-only access to the Dreamy Tours property. The team can compare periods, filter by language or country and download Excel reports.",
     detail:
       "The permission allows the application to read reports. Changes to Google Analytics settings are outside its scope.",
-    open: "Team sign-in",
     policyIntro:
       "This policy explains how Dreamy Tours handles Google data when its team connects a Google Analytics 4 property to Dreamy Tours Analytics.",
     sections: [
@@ -89,7 +87,6 @@
       "Quando uma pessoa autorizada conecta o Google Analytics 4, o aplicativo solicita acesso somente para leitura à propriedade da Dreamy Tours. A equipe pode comparar períodos, filtrar por idioma ou país e baixar relatórios em Excel.",
     detail:
       "A permissão permite consultar relatórios. Alterações nas configurações do Google Analytics estão fora do escopo dessa permissão.",
-    open: "Acesso da equipe",
     policyIntro:
       "Esta política explica como a Dreamy Tours trata os dados do Google quando sua equipe conecta uma propriedade do Google Analytics 4 ao Dreamy Tours Analytics.",
     sections: [
